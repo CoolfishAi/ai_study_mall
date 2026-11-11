@@ -21,9 +21,6 @@ router.post('/chat', async (req, res) => {
   }
   try {
     // TODO-4：调用 AI 服务并返回成功响应
-    //   1. await callLLM(question)
-    //   2. 返回 { code: 0, data: { answer } }
-    // res.json({ code: 0, data: { answer: 'TODO' } });
     const answer = await callLLM(question)
     res.json({ code: 0, data: { answer } });
 

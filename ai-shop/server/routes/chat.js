@@ -12,10 +12,9 @@ const router = express.Router();
 
 router.post('/chat', async (req, res) => {
   // TODO-3：参数校验（先校验再调 AI，不浪费一次计费调用）
-  //   1. 从 req.body 取出 question
-  //   2. 如果 question 不是非空字符串，返回 400：
-  //      res.status(400).json({ code: 1, msg: 'question 不能为空' })
+  //从 req.body 取出 question
   const { question } = req.body;
+  // 参数校验（先校验再调 AI，不浪费一次计费调用）
   if (!question) {
     res.status(400).json({ code: 1, msg: 'question 不能为空' })
     return;

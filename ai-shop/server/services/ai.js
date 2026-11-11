@@ -29,9 +29,6 @@ const SYSTEM_PROMPT =
  */
 async function callLLM(question) {
   // TODO-1：组装 messages 数组（两种角色）
-  //   1. system 角色：内容用上面的 SYSTEM_PROMPT
-  //   2. user 角色：内容是参数 question
-  // 提示：messages 是一个数组，每个元素形如 { role: 'xxx', content: 'xxx' }
   const messages = [
     // 在这里写你的代码
     { role: 'system', content: SYSTEM_PROMPT},
@@ -40,14 +37,8 @@ async function callLLM(question) {
 
   // TODO-2：发起对话请求并取出回答文本
 
-
-  //   1. 调用 client.chat.completions.create({ model, messages })
-  //      model 用上面的 MODEL（DeepSeek 即 deepseek-chat）
   const response = await client.chat.completions.create({model:MODEL,messages});
-  //   2. 从响应中取出回答文本：响应.choices[0].message.content
-  //   3. 用 return 把文本返回
-  // 提示：注意取值层级是 choices -> [0] -> message -> content
-  // const answer = null; // 替换这一行
+
   const answer = response.choices[0].message.content;
 
   return answer;

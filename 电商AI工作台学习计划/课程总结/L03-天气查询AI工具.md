@@ -1,0 +1,195 @@
+# L03 · 天气查询AI工具 — 课后总结
+
+> **所属阶段**：阶段一 · 基础AI能力筑基（L01-L10）
+> **课程序号**：L03（第 3 课 / 共 10 课）
+> **对应文件**：ai-shop · `server/services/weather.js`、`server/routes/weather.js`
+
+---
+
+## 一、课程整体说明
+
+### 1.1 学习目标
+- 学会**「第三方API + AI润色」**的组合模式（后端转发 → 拿数据 → 喂给大模型）
+- 掌握接口参数校验与友好报错
+
+### 1.2 核心概念（大白话版）
+
+| 概念 | 大白话解释 |
+| :--- | :--- |
+| 第三方 API | 别人家提供的数据服务（天气、地图等），注册后拿 Key 调用 |
+| 编排 | 按正确顺序组织多次调用：先取数据，再喂给 AI |
+| 数据注入 Prompt | 把拿到的真实数据拼进提示词里，让 AI「照着说」 |
+| AI 幻觉 | AI 一本正经地编造不存在的信息；解法是约束它「只用给定数据」 |
+| 快速失败 | 参数不对就直接返回错误，不往下走（省时间也省钱） |
+
+---
+
+## 二、知识要点回顾
+
+1. **本课最重要的架构思想**：大模型没有实时数据（或幻觉严重），所以**代码负责取真实数据，AI 只负责表达**。这是 AI 应用的通用架构，L20 的 Agent 也是这个思路的延伸。
+2. **两次外部调用的编排顺序**：先调天气 API 拿结构化 JSON → 再把 JSON 拼进 Prompt 让 AI 转成一句口语化的话。
+3. **数据注入模板**：`以下是{city}的实时天气数据：{json}。请根据数据，用一句话输出城市+温度+天气状况，口语化表达`。
+4. **参数校验**：城市名为空直接 400 返回，不要浪费一次 AI 调用。
+5. **幻觉防护**：约束里加 `只能使用给定的数据，不得编造`。
+
+---
+
+## 三、流程图
+
+```mermaid
+flowchart TD
+    A[GET /api/weather?city=北京] --> B{city 非空?}
+    B -- 为空 --> E1[400 参数缺失]
+    B -- 非空 --> C[调用天气API<br/>try/catch]
+    C -- 失败/城市不存在 --> E2[友好提示 城市不存在或服务异常]
+    C -- 成功 --> D[把天气JSON拼进Prompt<br/>约束: 只用给定数据]
+    D --> F[调大模型润色<br/>try/catch]
+    F -- 失败 --> E3[返回 {code:1, msg:'AI服务异常'}]
+    F -- 成功 --> G[返回 {code:0, data:{report}}]
+```
+
+---
+
+## 四、架构图
+
+```mermaid
+graph LR
+    A[客户端<br/>输入城市] --> B[Express 路由<br/>/api/weather]
+    B -->|1.先取真实数据| C[天气 API<br/>和风/高德/OpenWeather]
+    B -->|2.数据注入Prompt| D[AI 服务层<br/>services/ai.js]
+    D --> E[大模型<br/>只负责表达]
+    F[(.env<br/>天气Key+AI Key)] -.-> B
+    F -.-> D
+```
+
+要点：一后端连两个外部服务，先后顺序由代码编排；AI 全程不接触网络，只加工已给数据。
+
+---
+
+## 五、思维导图
+
+```mermaid
+mindmap
+  root((L03 天气查询AI工具))
+    第三方API接入
+      注册与Key申请
+      HTTP请求封装
+      响应字段解析
+    数据与AI编排
+      先取真实数据
+      数据注入Prompt
+      AI只负责表达
+    参数校验
+      城市名非空
+      400 快速失败
+    异常分支
+      城市不存在
+      天气API故障
+      AI调用失败
+```
+
+---
+
+## 六、代码骨架
+
+```
+ai-shop/server/
+├── services/
+│   ├── ai.js           # L01 已有: chat()
+│   └── weather.js      # 本课新建: 封装天气API查询
+└── routes/
+    └── weather.js      # 本课新建: GET /api/weather
+```
+
+---
+
+## 七、代码示例及逐行讲解
+
+**server/services/weather.js**
+
+```js
+async function getWeather(city) {                        // 1
+  const key = process.env.WEATHER_KEY;                   // 2
+  const url = `https://api.example.com/weather?city=${encodeURIComponent(city)}&key=${key}`; // 3
+  const res = await fetch(url);                          // 4
+  const data = await res.json();                         // 5
+  if (data.code !== 200) throw new Error('城市不存在');   // 6
+  return { temp: data.temp, text: data.text };           // 7
+}
+module.exports = { getWeather };                         // 8
+```
+
+逐行讲解：
+1. 定义查询函数，接收城市名。
+2. 天气服务的 Key 同样放 .env。
+3. 拼 URL；`encodeURIComponent` 处理中文城市名，防止乱码。
+4. Node 18+ 自带 fetch，直接发 GET 请求。
+5. 响应体解析成 JSON。
+6. 业务码不对（查不到城市）就抛错，让路由层的 catch 接住。
+7. 只挑需要的字段返回（温度、天气文字），不把整包数据漏给下游。
+8. 导出供路由使用。
+
+**server/routes/weather.js**
+
+```js
+const express = require('express');                                  // 1
+const router = express.Router();                                     // 2
+const { getWeather } = require('../services/weather');               // 3
+const { chat } = require('../services/ai');                          // 4
+
+router.get('/api/weather', async (req, res) => {                     // 5
+  const { city } = req.query;                                        // 6
+  if (!city) return res.status(400).json({ code: 1, msg: '请输入城市' }); // 7
+  try {
+    const w = await getWeather(city);                                // 8
+    const answer = await chat([                                      // 9
+      { role: 'system', content: '你是天气播报员，只能使用给定的数据，不得编造' },
+      { role: 'user', content: `以下是${city}的实时天气数据：${JSON.stringify(w)}。请用一句话输出城市+温度+天气状况，口语化表达` },
+    ]);
+    res.json({ code: 0, data: { report: answer } });                 // 10
+  } catch (err) {
+    res.json({ code: 1, msg: err.message === '城市不存在' ? err.message : '服务异常，请稍后再试' }); // 11
+  }
+});
+module.exports = router;                                             // 12
+```
+
+逐行讲解：
+1-4. 引入 express 路由器和两个服务（天气、AI）。
+5. GET 接口，参数从 `req.query` 取。
+6-7. 快速失败：城市为空直接 400。
+8. 第一步编排：先拿真实天气数据。
+9. 第二步编排：数据注入 Prompt。system 里写死「不得编造」做幻觉防护；user 里拼数据并明确输出格式。
+10. 成功返回 AI 润色后的一句话。
+11. 错误分支区分「城市不存在」和其他异常，给用户友好提示而不是 500 裸错误。
+12. 导出路由，在 app.js 里 `app.use(require('./routes/weather'))` 挂载。
+
+---
+
+## 八、常见问题与易错点
+
+| 现象 | 原因 | 解决 |
+| :--- | :--- | :--- |
+| 中文城市名请求失败 | URL 里的中文没编码 | 用 `encodeURIComponent(city)` |
+| AI 编造天气数据 | Prompt 没约束 | system 加「只能使用给定的数据，不得编造」 |
+| 天气 API 挂了接口返回 500 裸错误 | 没有兜底 catch | try/catch + 友好 msg |
+| 先调 AI 后调天气，顺序反了 | 编排思路不清 | 记住口诀：先数据后表达 |
+| Key 写死在 URL 里并提交 | 密钥管理不当 | 全部进 .env |
+
+---
+
+## 九、小结与自测题
+
+**一句话小结**：本课学会了 AI 应用最核心的编排模式——「代码取真实数据、AI 只负责表达」，并用三重错误分支（城市不存在 / 天气API挂 / AI挂）保证接口健壮。
+
+**自测题**
+1. 为什么不让大模型直接回答天气？
+2. 两次外部调用的正确顺序是什么？
+3. 如何防止 AI 编造天气数据？
+4. 本课接口要兜住哪三种错误分支？
+
+**参考答案**
+1. 大模型没有实时数据，直接答要么过时要么幻觉编造。
+2. 先调天气 API 拿结构化真实数据，再把数据注入 Prompt 让 AI 润色表达。
+3. 在 Prompt（尤其是 system）里加约束「只能使用给定的数据，不得编造」。
+4. 城市不存在（参数级）、天气 API 故障（上游级）、AI 调用失败（模型级）。

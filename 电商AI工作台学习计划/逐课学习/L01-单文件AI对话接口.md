@@ -315,7 +315,7 @@ pnpm learn L01 --check
 
 ### 接线第2步
 
-按练习包说明启动本地模型替身，再启动现有L01应用，用Postman发正常、空白和模拟超时问题。
+完成核心 TODO 后，按[L01 HTTP 桥接说明](../../ai-shop/learning/bridges/L01/README.md)启动本地模型替身与桥接应用，用Postman发正常、空白和模拟失败问题。桥接实际调用你的 exercise；未完成时返回 501。
 
 完成后写一句：这一步改了哪一层，前后输入输出是否保持约定？
 
@@ -325,7 +325,7 @@ pnpm learn L01 --check
 
 完成后写一句：这一步改了哪一层，前后输入输出是否保持约定？
 
-先在终端A运行`pnpm learn:mock`。终端B按[练习包](../../ai-shop/learning/README.md)设置本地演示环境并运行`pnpm dev`；Postman调用`POST http://localhost:3000/api/chat`。所有命令从ai-shop目录执行，保留已有.env。
+具体环境变量、完整 Postman URL、body 和预期见[桥接说明](../../ai-shop/learning/bridges/L01/README.md)。默认调用 `POST http://127.0.0.1:3002/api/chat`。练习返回的 `{status, body}` 本身只是对象；桥接使用 `res.status(result.status).json(result.body)` 发出真实 HTTP 响应。CLI 检查并不等于真实 HTTP。桥接将 `model.generate(messages)`（也兼容 `{messages}`）中的 user 文本交给现有 `callLLM(question)`；后者重新构造 system 消息，不透传练习中自定义的 system。现有 `server` 是独立参考实现，不调用学生 exercise。
 
 **本课完成时应该拿得出的东西**：正常请求、无效输入、上游失败的记录；能指着三个文件讲一次完整往返。
 

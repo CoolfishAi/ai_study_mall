@@ -1,2 +1,10 @@
 node_modules/
 .env
+
+# 本地运行数据：数据库及其 WAL/SHM/journal、临时上传等
+/runtime/
+
+# 构建和测试产物
+/dist/
+/build/
+/coverage/

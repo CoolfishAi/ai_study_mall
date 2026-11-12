@@ -1,6 +1,9 @@
 # WorkBuddy 工作区数据
 .workbuddy/
 
+# 个人录音、截图和学习记录（课程教材不放在此目录）
+/personal/
+
 # 依赖
 node_modules/
 

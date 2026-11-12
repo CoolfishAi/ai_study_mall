@@ -1,16 +1,20 @@
 {
   "name": "ai-shop",
   "version": "0.1.0",
+  "packageManager": "pnpm@10.33.0",
   "description": "Node全栈电商AI运营工作台 - L01 单文件AI对话接口",
   "main": "server/app.js",
   "scripts": {
     "dev": "node --watch server/app.js",
+    "dev:demo": "node scripts/dev-demo.cjs",
     "start": "node server/app.js",
     "test": "node --test",
     "learn": "node learning/run.cjs",
     "learn:mock": "node learning/mock-server.cjs",
     "learn:verify": "node learning/verify-materials.cjs",
-    "learn:checkpoint": "node learning/checkpoints.cjs"
+    "learn:checkpoint": "node learning/checkpoints.cjs",
+    "docs:build": "node scripts/docs-build.cjs",
+    "docs:check": "node scripts/docs-check.cjs"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

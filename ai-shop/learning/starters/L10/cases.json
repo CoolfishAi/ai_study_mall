@@ -1,0 +1,54 @@
+{
+  "id": "L10",
+  "title": "SQLite智能记账系统",
+  "focus": "验证结构化支出并转成整数分，作为L14数据约束的前置练习。",
+  "contexts": "records（隔离数组）、now()",
+  "cases": [
+    {
+      "name": "一笔商品支出",
+      "input": {
+        "raw": "{\"amount\":\"25.00\",\"date\":\"2026-11-12\",\"category\":\"购物\"}",
+        "product_id": "demo-headphones-001"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "amount_cents": 2500,
+            "date": "2026-11-12",
+            "category": "购物",
+            "product_id": "demo-headphones-001"
+          }
+        }
+      },
+      "record_count": 1
+    },
+    {
+      "name": "合法JSON坏日期",
+      "input": {
+        "raw": "{\"amount\":\"25.00\",\"date\":\"2026-02-30\",\"category\":\"购物\"}"
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      },
+      "record_count": 0
+    },
+    {
+      "name": "负金额",
+      "input": {
+        "raw": "{\"amount\":\"-1.00\",\"date\":\"2026-11-12\",\"category\":\"购物\"}"
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      },
+      "record_count": 0
+    }
+  ]
+}

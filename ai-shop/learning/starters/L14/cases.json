@@ -1,0 +1,127 @@
+{
+  "id": "L14",
+  "title": "简易电商商品后台",
+  "focus": "在统一store契约上实现商品新增、读取与更新的核心逻辑。",
+  "contexts": "store.save(product)、store.get(id)、store.update(id,patch)",
+  "cases": [
+    {
+      "name": "创建草稿",
+      "input": {
+        "action": "create",
+        "product": {
+          "schema_version": 2,
+          "title": "演示蓝牙耳机 H1",
+          "brand": "演示品牌",
+          "model": "H1",
+          "condition": "used",
+          "flaws": [
+            "左侧外壳轻微划痕"
+          ],
+          "accessories": [
+            "充电盒",
+            "充电线"
+          ],
+          "description": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+          "tags": [
+            "耳机",
+            "蓝牙",
+            "二手"
+          ],
+          "price_cents": 12900,
+          "reference_price_cents": 15900,
+          "reference_source": "课程手工构造的演示参考价，不是真实行情",
+          "reference_observed_at": "2026-11-12T01:00:00.000Z",
+          "currency": "CNY",
+          "stock": 3,
+          "status": "draft",
+          "images": [
+            {
+              "id": "headphones-front",
+              "url": "/assets/headphones-front.svg",
+              "mime_type": "image/svg+xml",
+              "kind": "schematic"
+            }
+          ],
+          "facts_confirmed": true,
+          "created_at": "2026-11-12T01:00:00.000Z",
+          "updated_at": "2026-11-12T01:00:00.000Z",
+          "draft_id": "draft-demo-headphones-001"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product": {
+              "title": "演示蓝牙耳机 H1",
+              "price_cents": 12900,
+              "status": "draft"
+            }
+          }
+        }
+      },
+      "options": {
+        "products": []
+      },
+      "product_count": 1,
+      "validate_product": true
+    },
+    {
+      "name": "更新售价",
+      "input": {
+        "action": "update",
+        "id": "demo-headphones-001",
+        "patch": {
+          "price_cents": 13900
+        }
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product": {
+              "id": "demo-headphones-001",
+              "price_cents": 13900
+            }
+          }
+        }
+      },
+      "validate_product": true
+    },
+    {
+      "name": "记录不存在",
+      "input": {
+        "action": "get",
+        "id": "missing"
+      },
+      "expected": {
+        "status": 404,
+        "body": {
+          "code": 1
+        }
+      }
+    },
+    {
+      "name": "错误金额单位",
+      "input": {
+        "action": "update",
+        "id": "demo-headphones-001",
+        "patch": {
+          "price_cents": 129.5
+        }
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "stored": {
+        "id": "demo-headphones-001",
+        "price_cents": 12900
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+flowchart LR
+    P["L09 职责分工"]
+    P --- R0["public/vision.html<br/>预览、压缩、上传、勾选确认"]
+    P --- R1["server/services/vision.js<br/>适配实际支持图像的模型"]
+    P --- R2["server/routes/vision.js<br/>校验输入并规范识别结果"]

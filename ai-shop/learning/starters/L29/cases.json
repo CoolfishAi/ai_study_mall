@@ -1,0 +1,74 @@
+{
+  "id": "L29",
+  "title": "多环境配置管理",
+  "focus": "完成环境白名单、默认配置与覆盖值校验。",
+  "contexts": "无真实环境变量；只读取input.env与input.override",
+  "cases": [
+    {
+      "name": "开发覆盖端口",
+      "input": {
+        "env": "development",
+        "override": {
+          "port": 8080
+        }
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "env": "development",
+            "port": 8080,
+            "ai_limit": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "生产默认值",
+      "input": {
+        "env": "production",
+        "override": {}
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "env": "production",
+            "port": 3000,
+            "ai_limit": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "未知环境",
+      "input": {
+        "env": "prod",
+        "override": {}
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      }
+    },
+    {
+      "name": "非法覆盖端口",
+      "input": {
+        "env": "test",
+        "override": {
+          "port": 0
+        }
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # L10 · SQLite智能记账系统 — 课后总结
 
+> 初学者先读[本课学习单](../逐课学习/L10-SQLite智能记账系统.md)。本文件保留完整参考和原理回顾，建议自己尝试后再查；现有答案不能代替本人改动和讲述。
+
 > **所属阶段**：阶段一 · 基础AI能力筑基（L01-L10）
 > **课程序号**：L10（第 10 课 / 共 10 课，阶段一收官）
 > **对应文件**：ai-shop · `server/utils/sqlite.js`、`server/routes/records.js`
@@ -41,14 +43,12 @@
 
 ```mermaid
 flowchart TD
-    A[POST /api/records<br/>自然语言: 今天买午饭花25元] --> B[Prompt 注入当前日期<br/>+ JSON 示例]
-    B --> C[大模型输出 JSON 字符串]
-    C --> D{JSON及字段校验通过?}
-    D -- 失败 --> E1[把原文返回 用户人工确认补字段]
-    D -- 成功 --> E2[INSERT INTO records<br/>含整数分与 raw_text 原文]
-    E2 --> F[返回 {code:0}]
-    G[GET /api/records/stats] --> H[SQL GROUP BY<br/>按类/按天 SUM]
-    H --> I[返回统计数据]
+    A["输入一笔自然语言支出"] --> B["注入上海业务日期并请求JSON"]
+    B --> C{"金额日期类别均合法？"}
+    C -->|是| D["用参数化SQL保存整数分记录"]
+    D -->|成功| E["按日或月查询并返回汇总"]
+    C -->|否| F["返回人工确认或数据库服务错误"]
+    D -->|失败或超时| F
 ```
 
 ---
@@ -56,13 +56,11 @@ flowchart TD
 ## 四、架构图
 
 ```mermaid
-graph LR
-    A[前端记账页<br/>输入框+流水+条形图] --> B[Express 路由<br/>/api/records]
-    B -->|自然语言| C[AI 服务层<br/>输出JSON+日期注入]
-    C -->|JSON 解析容错| D[sqlite.js<br/>Promise 封装]
-    D --> E[(records-v2.db<br/>单文件数据库)]
-    B -->|统计| F[SQL GROUP BY<br/>聚合查询]
-    F --> E
+flowchart LR
+    P["L10 职责分工"]
+    P --- R0["server/utils/records.js<br/>计算业务日期并校验模型字段"]
+    P --- R1["server/utils/sqlite.js<br/>初始化数据库并封装查询"]
+    P --- R2["server/routes/records.js<br/>解析请求、保存账目、按日月汇总"]
 ```
 
 要点：存储层（SQLite）承接解析层（AI JSON 解析）的产出，统计层（SQL 聚合）消费数据；raw_text + 人工兜底是 AI 应用容错的标准范式。
@@ -300,3 +298,19 @@ module.exports = router;
 2. ① Prompt 给 JSON 字段示例；② 解析完整 JSON／围栏并校验字段（不从解释文字中猜对象）；③ 解析失败把原文返回用户人工确认。
 3. 按业务时区计算今天并注入 Prompt，AI 提取后再做真实日期校验；含糊表达交由人工确认。
 4. 按类别把所有记录分组求和（SUM(amount_cents)），得到「每类花了多少」的统计；按日／月筛选后另返回每日合计。
+
+## 十、费曼复述与独立验证
+
+1. AI提取与SQL统计分别适合做什么？
+2. JSON.parse成功为什么仍不能直接入库？
+3. 业务日期与UTC创建时间有什么区别？
+
+**独立变化题**：增加“按类别筛选账目”，写出参数校验、SQL条件和一条跨月回归样例。
+
+合上代码，重画本文的思维导图、流程图和架构图；指出一个输入、一个输出和一个失败分支。按[费曼验收](../02-费曼复述与结课验收.md)记录讲不清的位置，查阅后再讲一次。参考答案仅用于核对，不作为自己的复述稿。
+
+## 十一、练习起点与商品迁移
+
+先做[本课starter](../../ai-shop/learning/starters/L10/README.md)，再查本文答案。迁移任务：支出可保留product_id关联采购商品；另做商品价格持久化迁移，不能把记账表当商品表。
+
+错误说法：JSON.parse成功就可以直接入库。 修正方向：语法合法仍需类型、范围、真实日期与业务规则校验。 用当前用例留下预测、实际结果与第二次复述，不仅抄正确说法。

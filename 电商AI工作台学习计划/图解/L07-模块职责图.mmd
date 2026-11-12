@@ -1,0 +1,5 @@
+flowchart LR
+    P["L07 职责分工"]
+    P --- R0["server/routes/notes.js<br/>处理保存、列表和单条查询"]
+    P --- R1["server/utils/db.js<br/>异步读取与单进程读改写队列"]
+    P --- R2["server/data/notes.json<br/>保存笔记数组，不保存密钥"]

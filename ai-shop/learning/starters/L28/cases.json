@@ -1,0 +1,80 @@
+{
+  "id": "L28",
+  "title": "异步任务队列处理",
+  "focus": "实现有上限的重试与同一job_id结果去重；Redis另做工程验收。",
+  "contexts": "services.work()、services.saveJobResult(id,result)、jobs、calls.work/write",
+  "cases": [
+    {
+      "name": "一次失败后成功",
+      "input": {
+        "job_id": "job-1",
+        "attempts": 3
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "state": "completed",
+            "attempts_made": 2
+          }
+        }
+      },
+      "options": {
+        "failure_count": 1
+      },
+      "calls": {
+        "work": 2,
+        "write": 1
+      }
+    },
+    {
+      "name": "永久失败",
+      "input": {
+        "job_id": "job-2",
+        "attempts": 3
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "state": "failed",
+            "attempts_made": 3
+          }
+        }
+      },
+      "options": {
+        "failure_count": 10
+      },
+      "calls": {
+        "work": 3,
+        "write": 0
+      }
+    },
+    {
+      "name": "重复执行同一任务",
+      "input": {
+        "job_id": "job-3",
+        "attempts": 3,
+        "repeat": 2
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "state": "completed"
+          }
+        }
+      },
+      "options": {
+        "failure_count": 0
+      },
+      "calls": {
+        "work": 1,
+        "write": 1
+      }
+    }
+  ]
+}

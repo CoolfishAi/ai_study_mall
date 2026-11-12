@@ -1,0 +1,5 @@
+flowchart LR
+    P["L29 职责分工"]
+    P --- R0["server/config/*.js<br/>默认值与三个环境覆盖文件"]
+    P --- R1["server/config/index.js<br/>选择、合并、校验并统一导出"]
+    P --- R2["server/app.js与业务模块<br/>从入口读取配置，不散落判断环境"]

@@ -1,0 +1,5 @@
+flowchart LR
+    P["L19 职责分工"]
+    P --- R0["scripts/ingest.js<br/>离线读取、切片、嵌入并建立索引"]
+    P --- R1["server/services/kb.js<br/>在线查询向量与比较相似度"]
+    P --- R2["server/routes/kb.js<br/>返回片段或基于片段生成有引用的答案"]

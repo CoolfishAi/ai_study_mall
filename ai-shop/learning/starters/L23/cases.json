@@ -1,0 +1,58 @@
+{
+  "id": "L23",
+  "title": "云服务器部署上线",
+  "focus": "检查静态产物和接口代理的部署计划，不能以此宣称已部署。",
+  "contexts": "无网络部署；input为待核对的部署条件",
+  "cases": [
+    {
+      "name": "本地演练计划",
+      "input": {
+        "port": 3000,
+        "api_prefix": "/api",
+        "public_requested": false
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "static_path": "client/dist",
+            "api_target": "http://127.0.0.1:3000",
+            "spa_fallback": true,
+            "public_ready": false
+          }
+        }
+      }
+    },
+    {
+      "name": "非法端口",
+      "input": {
+        "port": 0,
+        "api_prefix": "/api"
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      }
+    },
+    {
+      "name": "不满足公网条件",
+      "input": {
+        "port": 3000,
+        "api_prefix": "/api",
+        "public_requested": true,
+        "https": false,
+        "access_control": false,
+        "rate_limit": false
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      }
+    }
+  ]
+}

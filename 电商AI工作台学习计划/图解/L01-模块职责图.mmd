@@ -1,0 +1,5 @@
+flowchart LR
+    P["L01 职责分工"]
+    P --- R0["server/app.js<br/>解析请求、挂载/api、处理JSON错误与404"]
+    P --- R1["server/routes/chat.js<br/>校验question，调用服务，包装HTTP响应"]
+    P --- R2["server/services/ai.js<br/>读配置、组装消息、调用SDK并检查回答"]

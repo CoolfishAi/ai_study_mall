@@ -1,0 +1,5 @@
+flowchart LR
+    P["L06 职责分工"]
+    P --- R0["server/services/prompts/<br/>保存不同语言与风格的模板"]
+    P --- R1["server/routes/translate.js<br/>校验选项，选择模板，调用chat"]
+    P --- R2["public/translate.html<br/>输入文本、选择风格并展示译文"]

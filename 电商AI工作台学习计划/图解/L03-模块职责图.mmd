@@ -1,0 +1,5 @@
+flowchart LR
+    P["L03 职责分工"]
+    P --- R0["server/routes/weather.js<br/>接收城市并安排两次调用"]
+    P --- R1["server/services/weather.js<br/>处理天气地址、鉴权和响应字段"]
+    P --- R2["server/services/ai.js<br/>新增chat接口，保留callLLM兼容L01"]

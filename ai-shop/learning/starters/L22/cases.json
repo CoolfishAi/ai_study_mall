@@ -1,0 +1,160 @@
+{
+  "id": "L22",
+  "title": "多轮对话会话记忆",
+  "focus": "维护完整问答配对的最近10轮历史；Cookie与存储隔离另验收。",
+  "contexts": "model.generate(messages)",
+  "cases": [
+    {
+      "name": "一轮追加",
+      "input": {
+        "question": "配件呢",
+        "history": [
+          {
+            "role": "user",
+            "content": "问耳机"
+          },
+          {
+            "role": "assistant",
+            "content": "耳机信息"
+          }
+        ]
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "history_length": 4
+          }
+        }
+      },
+      "calls": {
+        "model": 1
+      },
+      "validate_history": true
+    },
+    {
+      "name": "超出10轮",
+      "input": {
+        "question": "再问",
+        "history": [
+          {
+            "role": "user",
+            "content": "0"
+          },
+          {
+            "role": "assistant",
+            "content": "1"
+          },
+          {
+            "role": "user",
+            "content": "2"
+          },
+          {
+            "role": "assistant",
+            "content": "3"
+          },
+          {
+            "role": "user",
+            "content": "4"
+          },
+          {
+            "role": "assistant",
+            "content": "5"
+          },
+          {
+            "role": "user",
+            "content": "6"
+          },
+          {
+            "role": "assistant",
+            "content": "7"
+          },
+          {
+            "role": "user",
+            "content": "8"
+          },
+          {
+            "role": "assistant",
+            "content": "9"
+          },
+          {
+            "role": "user",
+            "content": "10"
+          },
+          {
+            "role": "assistant",
+            "content": "11"
+          },
+          {
+            "role": "user",
+            "content": "12"
+          },
+          {
+            "role": "assistant",
+            "content": "13"
+          },
+          {
+            "role": "user",
+            "content": "14"
+          },
+          {
+            "role": "assistant",
+            "content": "15"
+          },
+          {
+            "role": "user",
+            "content": "16"
+          },
+          {
+            "role": "assistant",
+            "content": "17"
+          },
+          {
+            "role": "user",
+            "content": "18"
+          },
+          {
+            "role": "assistant",
+            "content": "19"
+          }
+        ]
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "history_length": 20
+          }
+        }
+      },
+      "calls": {
+        "model": 1
+      },
+      "validate_history": true
+    },
+    {
+      "name": "请求失败",
+      "input": {
+        "question": "再问",
+        "history": []
+      },
+      "expected": {
+        "status": 502,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "failure": "upstream"
+      },
+      "calls": {
+        "model": 1
+      },
+      "forbidden_strings": [
+        "SIMULATED_UPSTREAM_FAILURE"
+      ]
+    }
+  ]
+}

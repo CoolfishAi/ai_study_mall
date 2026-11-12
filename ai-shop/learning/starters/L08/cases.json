@@ -1,0 +1,72 @@
+{
+  "id": "L08",
+  "title": "智能标签分类系统",
+  "focus": "清洗标签并筛选与同一商品关联的记录。",
+  "contexts": "无外部服务；读取input.raw或input.notes",
+  "cases": [
+    {
+      "name": "清洗标签",
+      "input": {
+        "action": "parse",
+        "raw": "1. 耳机，蓝牙,耳机,二手,数码"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "tags": [
+              "耳机",
+              "蓝牙",
+              "二手"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "标签筛选",
+      "input": {
+        "action": "filter",
+        "notes": [
+          {
+            "id": "a",
+            "tags": [
+              "耳机"
+            ]
+          },
+          {
+            "id": "b",
+            "tags": [
+              "书籍"
+            ]
+          }
+        ],
+        "tag": "耳机"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "ids": [
+              "a"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "错误动作",
+      "input": {
+        "action": "other"
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      }
+    }
+  ]
+}

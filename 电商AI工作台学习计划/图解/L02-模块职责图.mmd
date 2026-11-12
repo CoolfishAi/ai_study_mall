@@ -1,0 +1,5 @@
+flowchart LR
+    P["L02 职责分工"]
+    P --- R0["public/index.html<br/>页面、消息数组、按钮事件与结果渲染"]
+    P --- R1["server/app.js<br/>托管静态页面并把请求送到路由"]
+    P --- R2["server/routes/chat.js<br/>继续复用L01接口，不在浏览器放密钥"]

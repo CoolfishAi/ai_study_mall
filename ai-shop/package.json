@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "node --watch server/app.js",
     "start": "node server/app.js",
-    "test": "node --test"
+    "test": "node --test",
+    "learn": "node learning/run.cjs",
+    "learn:mock": "node learning/mock-server.cjs",
+    "learn:verify": "node learning/verify-materials.cjs",
+    "learn:checkpoint": "node learning/checkpoints.cjs"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

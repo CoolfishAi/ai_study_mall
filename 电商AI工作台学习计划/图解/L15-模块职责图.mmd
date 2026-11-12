@@ -1,0 +1,5 @@
+flowchart LR
+    P["L15 职责分工"]
+    P --- R0["批量页面<br/>上传预览、任务进度与逐项重试"]
+    P --- R1["server/utils/pool.js<br/>限制同时运行的任务数量"]
+    P --- R2["server/routes/batch.js<br/>创建taskId并隔离每批状态"]

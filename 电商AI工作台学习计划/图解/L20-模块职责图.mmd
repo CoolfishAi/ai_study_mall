@@ -1,0 +1,5 @@
+flowchart LR
+    P["L20 职责分工"]
+    P --- R0["server/services/agent.js<br/>模型选择、工具校验、执行与循环预算"]
+    P --- R1["工具执行函数<br/>本课只查询库存，不执行实际发布"]
+    P --- R2["server/routes/agent.js<br/>输入校验、统一响应和操作事件展示"]

@@ -1,0 +1,62 @@
+{
+  "id": "L04",
+  "title": "智能文本摘要工具",
+  "focus": "实现摘要长度校验、有限重试和失败出口。",
+  "contexts": "model.generate(messages)、responses.summary",
+  "cases": [
+    {
+      "name": "摘要合格",
+      "input": {
+        "text": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+        "limit": 40
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "summary": "演示耳机H1有轻微划痕，含盒线，售价129元。"
+          }
+        }
+      },
+      "calls": {
+        "model": 1
+      }
+    },
+    {
+      "name": "非法limit",
+      "input": {
+        "text": "说明",
+        "limit": 0
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    },
+    {
+      "name": "连续超长",
+      "input": {
+        "text": "说明",
+        "limit": 2
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "model_output": "这段摘要仍然超过限制"
+      },
+      "calls": {
+        "model": 2
+      }
+    }
+  ]
+}

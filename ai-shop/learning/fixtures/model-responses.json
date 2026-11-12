@@ -1,0 +1,14 @@
+{
+  "answer": "这是本地固定回答：HTTP让客户端与服务端按约定交换请求和响应。",
+  "product_report": "这是本地商品表达占位；商品ID和库存以接口单独返回的事实字段为准。",
+  "transcript": "我想卖演示蓝牙耳机H1，左侧外壳轻微划痕，带充电盒和充电线，售价一百二十九元。",
+  "summary": "演示耳机H1有轻微划痕，含盒线，售价129元。",
+  "translation": "Demo H1 Bluetooth earphones, minor scratches on the left shell, with charging case and cable.",
+  "tags": "耳机，蓝牙，二手",
+  "vision": {"items": ["耳机", "充电盒"], "brand": null, "model": null, "condition": "unknown", "flaws": [], "requires_confirmation": true},
+  "copy": {"title": "演示H1蓝牙耳机 含盒线", "selling_points": ["含充电盒与充电线", "左侧外壳轻微划痕"], "tags": ["耳机", "二手"]},
+  "titles": {"xianyu": "演示H1耳机 含盒线有轻微划痕", "taobao": "演示品牌H1蓝牙耳机 含充电盒线", "pdd": "演示H1蓝牙耳机 含充电盒线"},
+  "detail": {"highlights": "演示H1蓝牙耳机，适合课程演示。", "specifications": "型号H1，含充电盒和充电线。", "scenarios": "按已确认资料介绍使用场景。", "after_sales": "未提供售后承诺，需卖家补充。"},
+  "price": {"low_cents": 11900, "high_cents": 13900, "reason": "仅基于演示参考价15900分与已确认成色，不是真实行情。"},
+  "customer": "资料显示配件包括充电盒和充电线；具体物流需补充真实订单信息。"
+}

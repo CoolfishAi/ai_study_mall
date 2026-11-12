@@ -1,0 +1,55 @@
+{
+  "id": "L30",
+  "title": "全链路整合与体验优化",
+  "focus": "收集软件验证范围，不能由程序替本人宣布费曼学习通过。",
+  "contexts": "无外部服务；读取本人的验证范围报告",
+  "cases": [
+    {
+      "name": "如实记录本地范围",
+      "input": {
+        "scope": "local",
+        "mainline_passed": true,
+        "change_evidence": "个人记录",
+        "fault_evidence": "个人记录"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "software_status": "local-demo",
+            "learning_status": "pending-personal-review",
+            "real_delivery": false
+          }
+        }
+      }
+    },
+    {
+      "name": "缺主线证据",
+      "input": {
+        "scope": "local",
+        "mainline_passed": false
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      }
+    },
+    {
+      "name": "本地冒称公网交付",
+      "input": {
+        "scope": "production",
+        "mainline_passed": true,
+        "real_services_verified": false
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      }
+    }
+  ]
+}

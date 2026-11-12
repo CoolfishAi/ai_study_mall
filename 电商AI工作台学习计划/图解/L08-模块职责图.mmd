@@ -1,0 +1,5 @@
+flowchart LR
+    P["L08 职责分工"]
+    P --- R0["server/utils/tags.js<br/>清洗与限制标签数组"]
+    P --- R1["server/routes/notes.js<br/>保存标签并支持tag筛选"]
+    P --- R2["scripts/migrate-tags.js<br/>停服务备份后给旧笔记补标签"]

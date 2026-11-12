@@ -1,0 +1,58 @@
+{
+  "id": "L07",
+  "title": "本地JSON笔记存储",
+  "focus": "保存与商品关联的笔记草稿；本地核心练习使用隔离数组，工程版再接JSON读改写队列。",
+  "contexts": "notes（隔离练习数组）、now()",
+  "cases": [
+    {
+      "name": "商品资料草稿",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "content": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "content": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。"
+          }
+        }
+      },
+      "note_count": 1
+    },
+    {
+      "name": "另一段资料",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "content": "用户确认含充电盒"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "content": "用户确认含充电盒"
+          }
+        }
+      },
+      "note_count": 1
+    },
+    {
+      "name": "空草稿",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "content": " "
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "note_count": 0
+    }
+  ]
+}

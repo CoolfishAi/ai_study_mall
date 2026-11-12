@@ -1,0 +1,78 @@
+{
+  "id": "L02",
+  "title": "前端对话页面实现",
+  "focus": "实现页面发送状态的纯函数；DOM与fetch仍须回接实际页面。",
+  "contexts": "无外部服务；input为页面状态与事件",
+  "cases": [
+    {
+      "name": "请求中",
+      "input": {
+        "event": "loading",
+        "messages": []
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "phase": "loading",
+            "can_send": false,
+            "message_count": 0
+          }
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    },
+    {
+      "name": "收到回答",
+      "input": {
+        "event": "success",
+        "messages": [
+          {
+            "role": "user",
+            "content": "问题"
+          }
+        ],
+        "answer": "回答"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "phase": "done",
+            "can_send": true,
+            "message_count": 2
+          }
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    },
+    {
+      "name": "失败恢复",
+      "input": {
+        "event": "error",
+        "messages": [],
+        "error": "连接失败"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "phase": "error",
+            "can_send": true,
+            "message_count": 0
+          }
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "L18",
+  "title": "电商客服自动回复生成",
+  "focus": "依据已知商品资料生成客服草稿，缺订单信息时转人工。",
+  "contexts": "store.get(id)、model.generate(messages)",
+  "cases": [
+    {
+      "name": "配件咨询",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "intent": "product",
+        "question": "包含什么配件"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "reply": "资料显示配件包括充电盒和充电线；具体物流需补充真实订单信息。",
+            "needs_human": false
+          }
+        }
+      },
+      "calls": {
+        "model": 1
+      }
+    },
+    {
+      "name": "无订单物流",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "intent": "logistics",
+        "question": "到哪了"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "needs_human": true
+          }
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    },
+    {
+      "name": "未知意图",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "intent": "unknown"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "needs_human": true
+          }
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "id": "L20",
+  "title": "电商多工具智能Agent",
+  "focus": "完成真实读取练习store的只读Agent循环，而非返回固定库存。",
+  "contexts": "model.complete(messages)、queryStock(id)、store、calls",
+  "cases": [
+    {
+      "name": "数据库库存3",
+      "input": {
+        "question": "查询耳机库存",
+        "product_id": "demo-headphones-001"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "stock": 3,
+            "source": "product-store"
+          }
+        }
+      },
+      "calls": {
+        "model": 2,
+        "tool": 1
+      }
+    },
+    {
+      "name": "库存变为7后再问",
+      "input": {
+        "question": "查询耳机库存",
+        "product_id": "demo-headphones-001"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "stock": 7,
+            "source": "product-store"
+          }
+        }
+      },
+      "options": {
+        "products": [
+          {
+            "id": "demo-headphones-001",
+            "schema_version": 2,
+            "title": "演示蓝牙耳机 H1",
+            "brand": "演示品牌",
+            "model": "H1",
+            "condition": "used",
+            "flaws": [
+              "左侧外壳轻微划痕"
+            ],
+            "accessories": [
+              "充电盒",
+              "充电线"
+            ],
+            "description": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+            "tags": [
+              "耳机",
+              "蓝牙",
+              "二手"
+            ],
+            "price_cents": 12900,
+            "reference_price_cents": 15900,
+            "reference_source": "课程手工构造的演示参考价，不是真实行情",
+            "reference_observed_at": "2026-11-12T01:00:00.000Z",
+            "currency": "CNY",
+            "stock": 7,
+            "status": "draft",
+            "images": [
+              {
+                "id": "headphones-front",
+                "url": "/assets/headphones-front.svg",
+                "mime_type": "image/svg+xml",
+                "kind": "schematic"
+              }
+            ],
+            "facts_confirmed": true,
+            "created_at": "2026-11-12T01:00:00.000Z",
+            "updated_at": "2026-11-12T01:00:00.000Z"
+          }
+        ]
+      },
+      "calls": {
+        "model": 2,
+        "tool": 1
+      }
+    },
+    {
+      "name": "未知工具拒绝",
+      "input": {
+        "question": "查询",
+        "product_id": "demo-headphones-001"
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "unknown_tool": true
+      },
+      "calls": {
+        "model": 1,
+        "tool": 0
+      }
+    },
+    {
+      "name": "工具参数不是合法JSON",
+      "input": {
+        "question": "查询耳机库存",
+        "product_id": "demo-headphones-001"
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "bad_arguments": true
+      },
+      "calls": {
+        "model": 1,
+        "tool": 0
+      }
+    },
+    {
+      "name": "连续循环达上限",
+      "input": {
+        "question": "查询",
+        "product_id": "demo-headphones-001"
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "repeat_tools": true
+      },
+      "calls": {
+        "model": 5,
+        "tool": 5
+      }
+    }
+  ]
+}

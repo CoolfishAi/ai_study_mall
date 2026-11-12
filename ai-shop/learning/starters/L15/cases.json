@@ -1,0 +1,107 @@
+{
+  "id": "L15",
+  "title": "批量商品图解析生成",
+  "focus": "实现并发2的任务池，保留逐项成功失败与输入顺序。",
+  "contexts": "services.processItem(item)、calls.max_active",
+  "cases": [
+    {
+      "name": "部分失败仍继续",
+      "input": {
+        "items": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b",
+            "fail": true
+          },
+          {
+            "id": "c"
+          }
+        ],
+        "limit": 2
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "results": [
+              {
+                "id": "a",
+                "status": "fulfilled"
+              },
+              {
+                "id": "b",
+                "status": "rejected"
+              },
+              {
+                "id": "c",
+                "status": "fulfilled"
+              }
+            ]
+          }
+        }
+      },
+      "calls": {
+        "item": 3,
+        "max_active": 2
+      }
+    },
+    {
+      "name": "非法并发",
+      "input": {
+        "items": [
+          {
+            "id": "a"
+          }
+        ],
+        "limit": 0
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "item": 0
+      }
+    },
+    {
+      "name": "超出5项",
+      "input": {
+        "items": [
+          {
+            "id": "0"
+          },
+          {
+            "id": "1"
+          },
+          {
+            "id": "2"
+          },
+          {
+            "id": "3"
+          },
+          {
+            "id": "4"
+          },
+          {
+            "id": "5"
+          }
+        ],
+        "limit": 2
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "item": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "L06",
+  "title": "多语种智能翻译工具",
+  "focus": "按受支持目标语言与风格选模板，再调用翻译。",
+  "contexts": "model.generate(messages)",
+  "cases": [
+    {
+      "name": "商品中译英",
+      "input": {
+        "text": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+        "target_lang": "en",
+        "style": "formal"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "target_lang": "en",
+            "translation": "Demo H1 Bluetooth earphones, minor scratches on the left shell, with charging case and cable."
+          }
+        }
+      },
+      "calls": {
+        "model": 1
+      }
+    },
+    {
+      "name": "未知目标",
+      "input": {
+        "text": "说明",
+        "target_lang": "unsupported",
+        "style": "formal"
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    },
+    {
+      "name": "未知风格",
+      "input": {
+        "text": "说明",
+        "target_lang": "en",
+        "style": "surprise"
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    }
+  ]
+}

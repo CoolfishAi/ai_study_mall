@@ -1,0 +1,64 @@
+{
+  "id": "L05",
+  "title": "语音转文字笔记工具",
+  "focus": "连接固定转写与文本清洗；真实录音、编码和权限另做工程验收。",
+  "contexts": "services.transcribe(fileId)、model.generate(messages)",
+  "cases": [
+    {
+      "name": "耳机口述",
+      "input": {
+        "file_id": "demo-transcript"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "raw": "我想卖演示蓝牙耳机H1，左侧外壳轻微划痕，带充电盒和充电线，售价一百二十九元。",
+            "clean": "演示耳机H1有轻微划痕，含盒线，售价129元。"
+          }
+        }
+      },
+      "calls": {
+        "asr": 1,
+        "model": 1
+      }
+    },
+    {
+      "name": "没有文件",
+      "input": {},
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "asr": 0,
+        "model": 0
+      }
+    },
+    {
+      "name": "转写失败",
+      "input": {
+        "file_id": "demo-transcript"
+      },
+      "expected": {
+        "status": 502,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "failure": "upstream"
+      },
+      "calls": {
+        "asr": 1,
+        "model": 0
+      },
+      "forbidden_strings": [
+        "SIMULATED_UPSTREAM_FAILURE"
+      ]
+    }
+  ]
+}

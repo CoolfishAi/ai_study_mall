@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-labelledby="title desc">
+  <title id="title">课程用耳机示意图</title>
+  <desc id="desc">一对演示耳机与充电盒。图片仅用于预览和上传契约，不用于验证真实视觉识别。</desc>
+  <rect width="640" height="480" fill="#eef2f6"/>
+  <rect x="160" y="245" width="320" height="150" rx="60" fill="#fafafa" stroke="#536477" stroke-width="5"/>
+  <path d="M165 295h310" fill="none" stroke="#a9b5c1" stroke-width="4"/>
+  <ellipse cx="245" cy="150" rx="42" ry="55" fill="#fff" stroke="#536477" stroke-width="5"/>
+  <rect x="247" y="168" width="29" height="80" rx="14" fill="#fff" stroke="#536477" stroke-width="5"/>
+  <ellipse cx="395" cy="150" rx="42" ry="55" fill="#fff" stroke="#536477" stroke-width="5"/>
+  <rect x="364" y="168" width="29" height="80" rx="14" fill="#fff" stroke="#536477" stroke-width="5"/>
+  <circle cx="320" cy="340" r="5" fill="#3c9b76"/>
+  <text x="320" y="40" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#263649">H1 - COURSE SCHEMATIC</text>
+  <text x="320" y="445" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#536477">Not a photograph. No visual accuracy claim.</text>
+</svg>

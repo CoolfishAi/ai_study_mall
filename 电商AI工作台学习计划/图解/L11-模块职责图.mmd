@@ -1,0 +1,5 @@
+flowchart LR
+    P["L11 职责分工"]
+    P --- R0["public/product-copy.html<br/>识别、确认、生成与复制四步页面"]
+    P --- R1["server/routes/copy.js<br/>校验确认信息并安排生成"]
+    P --- R2["server/services/prompts/<br/>保存标题、卖点和标签要求"]

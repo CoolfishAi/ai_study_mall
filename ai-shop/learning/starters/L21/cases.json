@@ -1,0 +1,71 @@
+{
+  "id": "L21",
+  "title": "Vite+Vue3重构前端单页应用",
+  "focus": "提取迁移后页面需要的请求结果适配逻辑；通过后仍须实际迁移Vue页面。",
+  "contexts": "无模型服务；输入是HTTP状态与业务响应",
+  "cases": [
+    {
+      "name": "成功响应",
+      "input": {
+        "http_status": 200,
+        "payload": {
+          "code": 0,
+          "data": {
+            "answer": "回答"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "phase": "done",
+            "answer": "回答",
+            "can_retry": false
+          }
+        }
+      }
+    },
+    {
+      "name": "上游错误",
+      "input": {
+        "http_status": 502,
+        "payload": {
+          "code": 1,
+          "msg": "服务异常"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "phase": "error",
+            "can_retry": true
+          }
+        }
+      }
+    },
+    {
+      "name": "200业务失败",
+      "input": {
+        "http_status": 200,
+        "payload": {
+          "code": 1,
+          "msg": "未完成"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "phase": "error",
+            "can_retry": true
+          }
+        }
+      }
+    }
+  ]
+}

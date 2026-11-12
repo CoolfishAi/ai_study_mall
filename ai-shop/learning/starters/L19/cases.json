@@ -1,0 +1,70 @@
+{
+  "id": "L19",
+  "title": "电商类目知识库RAG",
+  "focus": "用固定4维向量实现有阈值的检索；语义嵌入与真实生成另做接线。",
+  "contexts": "knowledge.chunks（固定资料与演示向量）",
+  "cases": [
+    {
+      "name": "瑕疵规则命中",
+      "input": {
+        "query_vector": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "threshold": 0.7
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "source_ids": [
+              "demo-flaws-v1"
+            ],
+            "abstained": false
+          }
+        }
+      }
+    },
+    {
+      "name": "无依据",
+      "input": {
+        "query_vector": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "threshold": 0.7
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "source_ids": [],
+            "abstained": true
+          }
+        }
+      }
+    },
+    {
+      "name": "维度错误",
+      "input": {
+        "query_vector": [
+          1,
+          0
+        ],
+        "threshold": 0.7
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+flowchart LR
+    P["L10 职责分工"]
+    P --- R0["server/utils/records.js<br/>计算业务日期并校验模型字段"]
+    P --- R1["server/utils/sqlite.js<br/>初始化数据库并封装查询"]
+    P --- R2["server/routes/records.js<br/>解析请求、保存账目、按日月汇总"]

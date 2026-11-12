@@ -1,0 +1,64 @@
+{
+  "id": "L09",
+  "title": "图片物品识别清单",
+  "focus": "将固定视觉候选转换成待人工确认的识别结果。",
+  "contexts": "services.vision(imageId)",
+  "cases": [
+    {
+      "name": "识别候选",
+      "input": {
+        "image_id": "headphones-front"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "items": [
+              "耳机",
+              "充电盒"
+            ],
+            "requires_confirmation": true
+          }
+        }
+      },
+      "calls": {
+        "vision": 1
+      }
+    },
+    {
+      "name": "缺图",
+      "input": {},
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "vision": 0
+      }
+    },
+    {
+      "name": "识别失败",
+      "input": {
+        "image_id": "headphones-front"
+      },
+      "expected": {
+        "status": 502,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "failure": "upstream"
+      },
+      "calls": {
+        "vision": 1
+      },
+      "forbidden_strings": [
+        "SIMULATED_UPSTREAM_FAILURE"
+      ]
+    }
+  ]
+}

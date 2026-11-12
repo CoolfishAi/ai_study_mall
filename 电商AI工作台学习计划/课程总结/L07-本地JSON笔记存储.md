@@ -1,5 +1,7 @@
 # L07 · 本地JSON笔记存储 — 课后总结
 
+> 初学者先读[本课学习单](../逐课学习/L07-本地JSON笔记存储.md)。本文件保留完整参考和原理回顾，建议自己尝试后再查；现有答案不能代替本人改动和讲述。
+
 > **所属阶段**：阶段一 · 基础AI能力筑基（L01-L10）
 > **课程序号**：L07（第 7 课 / 共 10 课）
 > **对应文件**：ai-shop · `server/utils/db.js`、`server/routes/notes.js`、`server/data/notes.json`
@@ -40,16 +42,12 @@
 
 ```mermaid
 flowchart TD
-    A[POST /api/notes<br/>content 笔记内容] --> B{content 非空?}
-    B -- 否 --> E1[400 缺少内容]
-    B -- 是 --> C[调 AI 提取核心关键词]
-    C --> D[组装笔记对象<br/>id/type/content/keyword/createdAt]
-    D --> F[进入写队列 排队等待]
-    F --> G[读全量 notes.json]
-    G --> H[push 新笔记]
-    H --> I[写回全量文件]
-    I --> J[返回 {code:0, data:新笔记}]
-    K[GET /api/notes] --> L[读全量 按时间倒序返回]
+    A["提交笔记内容"] --> B["校验内容并提取关键词"]
+    B --> C{"数据文件可读取且内容合法？"}
+    C -->|是| D["把完整读改写放入同一个队列"]
+    D -->|成功| E["替换文件并返回已保存笔记"]
+    C -->|否| F["保留坏文件并报告保存失败"]
+    D -->|失败或超时| F
 ```
 
 ---
@@ -57,11 +55,11 @@ flowchart TD
 ## 四、架构图
 
 ```mermaid
-graph LR
-    A[前端各工具页<br/>摘要/语音笔记等] -->|保存为笔记| B[Express 路由<br/>/api/notes]
-    B -->|先问AI| C[AI 服务层<br/>提取关键词]
-    B -->|读写走队列| D[utils/db.js<br/>readData / updateData]
-    D --> E[(server/data/<br/>notes.json)]
+flowchart LR
+    P["L07 职责分工"]
+    P --- R0["server/routes/notes.js<br/>处理保存、列表和单条查询"]
+    P --- R1["server/utils/db.js<br/>异步读取与单进程读改写队列"]
+    P --- R2["server/data/notes.json<br/>保存笔记数组，不保存密钥"]
 ```
 
 要点：所有工具共用一个存储层；写操作经串行队列落盘，避免并发写坏。
@@ -246,3 +244,19 @@ module.exports = router;
 2. 多请求同时写会互相覆盖甚至写坏 JSON；用 Promise 队列把完整读改写串行化，限制在单进程使用。
 3. id、type、content、keyword、createdAt；keyword 在 L08 升级为最多 3 个的标签数组。
 4. RESTful：GET /api/notes 列表、GET /api/notes/:id 单条、POST /api/notes 新建（进阶 DELETE 删除）。
+
+## 十、费曼复述与独立验证
+
+1. 前端数组、服务端变量和磁盘文件的寿命分别是什么？
+2. 只把写文件排队为什么还可能丢记录？
+3. 单进程队列为什么不能保护两个服务进程同时写？
+
+**独立变化题**：给保存操作增加一个无需AI的source字段，并说明应该由哪层接收、校验和落盘。
+
+合上代码，重画本文的思维导图、流程图和架构图；指出一个输入、一个输出和一个失败分支。按[费曼验收](../02-费曼复述与结课验收.md)记录讲不清的位置，查阅后再讲一次。参考答案仅用于核对，不作为自己的复述稿。
+
+## 十一、练习起点与商品迁移
+
+先做[本课starter](../../ai-shop/learning/starters/L07/README.md)，再查本文答案。迁移任务：原笔记结构新增product_id；商品创建前这是资料草稿，不提前谎称已写入products表。
+
+错误说法：只把writeFile排队就不会丢记录。 修正方向：完整读、改、写都须排队；多进程还需数据库或跨进程协调。 用当前用例留下预测、实际结果与第二次复述，不仅抄正确说法。

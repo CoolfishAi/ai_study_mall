@@ -1,0 +1,60 @@
+{
+  "id": "L24",
+  "title": "配置隔离与密钥安全",
+  "focus": "集中校验配置，不把凭据写入返回结果或观察记录。",
+  "contexts": "observe(fields)（仅保留白名单字段）",
+  "cases": [
+    {
+      "name": "配置齐全",
+      "input": {
+        "api_key": "LOCAL_DEMO_ONLY",
+        "base_url": "http://127.0.0.1:3101",
+        "model": "local-fixture",
+        "timeout_ms": 1000
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "configured": true
+          }
+        }
+      },
+      "forbidden_strings": [
+        "LOCAL_DEMO_ONLY"
+      ]
+    },
+    {
+      "name": "缺密钥",
+      "input": {
+        "base_url": "http://127.0.0.1:3101",
+        "model": "local-fixture"
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      }
+    },
+    {
+      "name": "错误协议",
+      "input": {
+        "api_key": "LOCAL_DEMO_ONLY",
+        "base_url": "file:///tmp",
+        "model": "local-fixture",
+        "timeout_ms": 1000
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "forbidden_strings": [
+        "LOCAL_DEMO_ONLY"
+      ]
+    }
+  ]
+}

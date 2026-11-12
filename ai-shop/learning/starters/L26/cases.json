@@ -1,0 +1,69 @@
+{
+  "id": "L26",
+  "title": "图片OSS存储与CDN加速",
+  "focus": "验证受控上传引用契约；固定SVG只用于本地示意，不代表真实云上传。",
+  "contexts": "services.upload(assetId)、calls.upload",
+  "cases": [
+    {
+      "name": "本地已知示意图",
+      "input": {
+        "asset_id": "headphones-front",
+        "owner": true,
+        "mime_type": "image/svg+xml",
+        "size_bytes": 1000
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "image": {
+              "id": "headphones-front",
+              "url": "/assets/headphones-front.svg",
+              "kind": "schematic"
+            }
+          }
+        }
+      },
+      "calls": {
+        "upload": 1
+      }
+    },
+    {
+      "name": "没有权限",
+      "input": {
+        "asset_id": "headphones-front",
+        "owner": false,
+        "mime_type": "image/svg+xml",
+        "size_bytes": 1000
+      },
+      "expected": {
+        "status": 403,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "upload": 0
+      }
+    },
+    {
+      "name": "文件超限",
+      "input": {
+        "asset_id": "headphones-front",
+        "owner": true,
+        "mime_type": "image/svg+xml",
+        "size_bytes": 11000000
+      },
+      "expected": {
+        "status": 413,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "upload": 0
+      }
+    }
+  ]
+}

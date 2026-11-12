@@ -1,5 +1,7 @@
 # L01 · 单文件AI对话接口 — 课后总结
 
+> 初学者先读[本课学习单](../逐课学习/L01-单文件AI对话接口.md)。本文件保留完整参考和原理回顾，建议自己尝试后再查；现有答案不能代替本人改动和讲述。
+
 > **所属阶段**：阶段一 · 基础AI能力筑基（L01-L10）
 > **课程序号**：L01（第 1 课 / 共 10 课）
 > **对应文件**：ai-shop · `server/app.js`、`server/services/ai.js`、`server/routes/chat.js`
@@ -40,13 +42,13 @@
 
 ```mermaid
 flowchart TD
-    A[客户端 POST /api/chat] --> B{question 是否非空?}
-    B -- 为空 --> E1[400 返回 {code:1, msg:'参数缺失'}]
-    B -- 非空 --> C[组装 messages 数组<br/>system 人设 + user 提问]
-    C --> D[SDK 调用大模型<br/>try/catch 包裹]
-    D -- 抛异常 --> E2[返回 {code:1, msg:'AI服务异常'}]
-    D -- 成功 --> F[取出 choices 里的回复文本]
-    F --> G[返回 {code:0, data:{answer}}]
+    A["Postman提交question"] --> B["app.js解析JSON并匹配/api/chat"]
+    B --> C{"问题类型、空白与长度合法？"}
+    C -->|否| X["返回400，不请求模型"]
+    C -->|是| D["ai.js组装messages并通过SDK请求模型"]
+    D --> E{"按时收到有效完整回答？"}
+    E -->|是| F["chat.js包装answer，返回200 JSON"]
+    E -->|否| Y["返回502并恢复操作入口"]
 ```
 
 ---
@@ -54,12 +56,11 @@ flowchart TD
 ## 四、架构图
 
 ```mermaid
-graph LR
-    A[客户端<br/>Postman / 浏览器] -->|POST {question}| B[Express 入口<br/>server/app.js]
-    B -->|调用| C[AI 服务层<br/>server/services/ai.js]
-    C -->|HTTPS| D[大模型 API<br/>云端]
-    E[(.env<br/>DEEPSEEK_API_KEY)] -.->|服务端读取| C
-    D -.->|响应沿原路返回| A
+flowchart LR
+    P["L01 职责分工"]
+    P --- R0["server/app.js<br/>解析请求、挂载/api、处理JSON错误与404"]
+    P --- R1["server/routes/chat.js<br/>校验question，调用服务，包装HTTP响应"]
+    P --- R2["server/services/ai.js<br/>读配置、组装消息、调用SDK并检查回答"]
 ```
 
 要点：密钥只被服务层读取；无论成败，响应都沿原路返回客户端。
@@ -216,3 +217,19 @@ app.use((err, req, res, next) => {
 3. 成功 `{code:0, data:{...}}`；失败 `{code:1, msg:'...'}`。
 4. 放项目根目录的 `.env` 文件，代码里用 `process.env.DEEPSEEK_API_KEY` 读取；`.env` 必须加入 .gitignore。
 5. 从大模型响应的 choices 数组第 0 项里，取出 AI 回答的文本内容。
+
+## 十、费曼复述与独立验证
+
+1. 为什么/api加/chat后才是客户端调用的地址？
+2. callLLM返回字符串，为什么客户端收到的是JSON？
+3. await在等谁？等待时为什么不能把未完成的结果当回答？
+
+**独立变化题**：不看源码解释：若把输入校验移到模型调用之后，会多发生什么？举一个具体请求。
+
+合上代码，重画本文的思维导图、流程图和架构图；指出一个输入、一个输出和一个失败分支。按[费曼验收](../02-费曼复述与结课验收.md)记录讲不清的位置，查阅后再讲一次。参考答案仅用于核对，不作为自己的复述稿。
+
+## 十一、练习起点与商品迁移
+
+先做[本课starter](../../ai-shop/learning/starters/L01/README.md)，再查本文答案。迁移任务：问题里使用演示商品，仍保留system与user两种消息；不要把SDK或模型固定回答误当商品事实。
+
+错误说法：HTTP 200意味着AI说的事实正确。 修正方向：200表示本次接口成功；事实、字段和业务状态需要另外验证。 用当前用例留下预测、实际结果与第二次复述，不仅抄正确说法。

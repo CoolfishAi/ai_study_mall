@@ -1,0 +1,8 @@
+flowchart TD
+    A["Postman提交question"] --> B["app.js解析JSON并匹配/api/chat"]
+    B --> C{"问题类型、空白与长度合法？"}
+    C -->|否| X["返回400，不请求模型"]
+    C -->|是| D["ai.js组装messages并通过SDK请求模型"]
+    D --> E{"按时收到有效完整回答？"}
+    E -->|是| F["chat.js包装answer，返回200 JSON"]
+    E -->|否| Y["返回502并恢复操作入口"]

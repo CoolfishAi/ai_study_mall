@@ -1,0 +1,175 @@
+{
+  "corpus_version": "course-demo-1",
+  "notice": "课程构造的演示规则，不代表任何真实平台最新规定。向量仅是4维数学练习数据。",
+  "chunks": [
+    {
+      "id": "demo-flaws-v1",
+      "text": "商品文案应保留用户已确认的可见瑕疵，不把有划痕描述为无瑕疵。",
+      "source": "课程演示规则/瑕疵",
+      "platform": "demo",
+      "version": 1,
+      "vector": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "demo-accessories-v1",
+      "text": "配件只能引用已确认清单，未知赠品和保修承诺不得补造。",
+      "source": "课程演示规则/配件",
+      "platform": "demo",
+      "version": 1,
+      "vector": [
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "demo-price-v1",
+      "text": "价格建议须标明参考来源，用户确认前不能覆盖实际售价。",
+      "source": "课程演示规则/价格",
+      "platform": "demo",
+      "version": 1,
+      "vector": [
+        0,
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "evaluation": [
+    {
+      "id": "q1",
+      "question": "耳机有划痕，文案如何处理？",
+      "query_vector": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "expected_source_ids": [
+        "demo-flaws-v1"
+      ]
+    },
+    {
+      "id": "q2",
+      "question": "可以写赠送没确认的配件吗？",
+      "query_vector": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "expected_source_ids": [
+        "demo-accessories-v1"
+      ]
+    },
+    {
+      "id": "q3",
+      "question": "建议价格能直接覆盖售价吗？",
+      "query_vector": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "expected_source_ids": [
+        "demo-price-v1"
+      ]
+    },
+    {
+      "id": "q4",
+      "question": "今天上海天气如何？",
+      "query_vector": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_source_ids": [],
+      "must_abstain": true
+    },
+    {
+      "id": "q5",
+      "question": "已确认的划痕可以从描述中删除吗？",
+      "query_vector": [
+        0.9,
+        0.1,
+        0,
+        0
+      ],
+      "expected_source_ids": [
+        "demo-flaws-v1"
+      ]
+    },
+    {
+      "id": "q6",
+      "question": "没确认的充电线能写成赠品吗？",
+      "query_vector": [
+        0.1,
+        0.9,
+        0,
+        0
+      ],
+      "expected_source_ids": [
+        "demo-accessories-v1"
+      ]
+    },
+    {
+      "id": "q7",
+      "question": "模型建议和实际售价怎样区分？",
+      "query_vector": [
+        0.1,
+        0.1,
+        1,
+        0
+      ],
+      "expected_source_ids": [
+        "demo-price-v1"
+      ]
+    },
+    {
+      "id": "q8",
+      "question": "有划痕能描述成无瑕疵吗？",
+      "query_vector": [
+        0.8,
+        0,
+        0.1,
+        0
+      ],
+      "expected_source_ids": [
+        "demo-flaws-v1"
+      ]
+    },
+    {
+      "id": "q9",
+      "question": "没有说明的保修可以补写吗？",
+      "query_vector": [
+        0,
+        1,
+        0.1,
+        0
+      ],
+      "expected_source_ids": [
+        "demo-accessories-v1"
+      ]
+    },
+    {
+      "id": "q10",
+      "question": "买家今天的订单物流在哪里？",
+      "query_vector": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "expected_source_ids": [],
+      "must_abstain": true
+    }
+  ]
+}

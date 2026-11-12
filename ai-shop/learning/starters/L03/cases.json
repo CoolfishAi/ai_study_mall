@@ -1,0 +1,58 @@
+{
+  "id": "L03",
+  "title": "天气查询AI工具",
+  "focus": "将天气编排能力迁移为商品事实查询；先查可信数据，再生成表达。",
+  "contexts": "services.facts(id)、model.generate(messages)",
+  "cases": [
+    {
+      "name": "同一商品事实",
+      "input": {
+        "product_id": "demo-headphones-001"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "stock": 3
+          }
+        }
+      },
+      "calls": {
+        "facts": 1,
+        "model": 1
+      }
+    },
+    {
+      "name": "商品不存在",
+      "input": {
+        "product_id": "missing"
+      },
+      "expected": {
+        "status": 404,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "facts": 1,
+        "model": 0
+      }
+    },
+    {
+      "name": "无商品ID",
+      "input": {},
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "facts": 0,
+        "model": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "id": "L17",
+  "title": "库存预警与定时提醒",
+  "focus": "重复扫描同一商品，只在一轮低库存中形成一次预警。",
+  "contexts": "store.get(id)、store.update(id,patch)",
+  "cases": [
+    {
+      "name": "连续低库存扫描",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "threshold": 5,
+        "scans": 3
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "alerts_added": 1
+          }
+        }
+      },
+      "stored": {
+        "id": "demo-headphones-001",
+        "stock": 3,
+        "alerted": true
+      }
+    },
+    {
+      "name": "库存充足",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "threshold": 5,
+        "scans": 2
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "alerts_added": 0
+          }
+        }
+      },
+      "options": {
+        "products": [
+          {
+            "id": "demo-headphones-001",
+            "schema_version": 2,
+            "title": "演示蓝牙耳机 H1",
+            "brand": "演示品牌",
+            "model": "H1",
+            "condition": "used",
+            "flaws": [
+              "左侧外壳轻微划痕"
+            ],
+            "accessories": [
+              "充电盒",
+              "充电线"
+            ],
+            "description": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+            "tags": [
+              "耳机",
+              "蓝牙",
+              "二手"
+            ],
+            "price_cents": 12900,
+            "reference_price_cents": 15900,
+            "reference_source": "课程手工构造的演示参考价，不是真实行情",
+            "reference_observed_at": "2026-11-12T01:00:00.000Z",
+            "currency": "CNY",
+            "stock": 8,
+            "status": "draft",
+            "images": [
+              {
+                "id": "headphones-front",
+                "url": "/assets/headphones-front.svg",
+                "mime_type": "image/svg+xml",
+                "kind": "schematic"
+              }
+            ],
+            "facts_confirmed": true,
+            "created_at": "2026-11-12T01:00:00.000Z",
+            "updated_at": "2026-11-12T01:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "未知商品",
+      "input": {
+        "product_id": "missing",
+        "threshold": 5,
+        "scans": 1
+      },
+      "expected": {
+        "status": 404,
+        "body": {
+          "code": 1
+        }
+      }
+    },
+    {
+      "name": "迁移后的未知库存",
+      "input": {
+        "product_id": "demo-headphones-001",
+        "threshold": 5,
+        "scans": 1
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "alerts_added": 0,
+            "needs_confirmation": true
+          }
+        }
+      },
+      "options": {
+        "products": [
+          {
+            "id": "demo-headphones-001",
+            "draft_id": "draft-demo-headphones-001",
+            "schema_version": 2,
+            "title": "演示蓝牙耳机 H1",
+            "brand": "演示品牌",
+            "model": "H1",
+            "condition": "used",
+            "flaws": [
+              "左侧外壳轻微划痕"
+            ],
+            "accessories": [
+              "充电盒",
+              "充电线"
+            ],
+            "description": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+            "tags": [
+              "耳机",
+              "蓝牙",
+              "二手"
+            ],
+            "price_cents": 12900,
+            "reference_price_cents": 15900,
+            "reference_source": "课程手工构造的演示参考价，不是真实行情",
+            "reference_observed_at": "2026-11-12T01:00:00.000Z",
+            "currency": "CNY",
+            "stock": null,
+            "status": "draft",
+            "images": [
+              {
+                "id": "headphones-front",
+                "url": "/assets/headphones-front.svg",
+                "mime_type": "image/svg+xml",
+                "kind": "schematic"
+              }
+            ],
+            "facts_confirmed": true,
+            "created_at": "2026-11-12T01:00:00.000Z",
+            "updated_at": "2026-11-12T01:00:00.000Z"
+          }
+        ]
+      }
+    }
+  ]
+}

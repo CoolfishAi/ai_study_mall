@@ -1,0 +1,5 @@
+flowchart LR
+    P["L04 职责分工"]
+    P --- R0["server/utils/text.js<br/>按句子边界处理过长输入"]
+    P --- R1["server/routes/summary.js<br/>组织摘要要求、计数与有限重试"]
+    P --- R2["public/summary.html<br/>展示摘要和原文被截断的提示"]

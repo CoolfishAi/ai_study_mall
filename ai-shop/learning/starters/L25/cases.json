@@ -1,0 +1,88 @@
+{
+  "id": "L25",
+  "title": "接口限流与防刷",
+  "focus": "按固定时间窗口模拟限流，超额请求不调用模型。",
+  "contexts": "model.generate(messages)、calls.model",
+  "cases": [
+    {
+      "name": "十二次请求",
+      "input": {
+        "timestamps_ms": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "limit": 10,
+        "window_ms": 60000
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "allowed": 10,
+            "rejected": 2,
+            "model_calls": 10
+          }
+        }
+      },
+      "calls": {
+        "model": 10
+      }
+    },
+    {
+      "name": "窗口恢复",
+      "input": {
+        "timestamps_ms": [
+          0,
+          10,
+          61000
+        ],
+        "limit": 2,
+        "window_ms": 60000
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "allowed": 3,
+            "rejected": 0,
+            "model_calls": 3
+          }
+        }
+      },
+      "calls": {
+        "model": 3
+      }
+    },
+    {
+      "name": "非法阈值",
+      "input": {
+        "timestamps_ms": [
+          0
+        ],
+        "limit": 0,
+        "window_ms": 60000
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    }
+  ]
+}

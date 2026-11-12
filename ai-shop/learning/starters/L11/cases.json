@@ -1,0 +1,188 @@
+{
+  "id": "L11",
+  "title": "闲鱼商品图自动生成发布文案",
+  "focus": "只基于已确认商品生成标题、卖点与标签。",
+  "contexts": "model.generate(messages)、store",
+  "cases": [
+    {
+      "name": "已确认耳机",
+      "input": {
+        "product": {
+          "id": "demo-headphones-001",
+          "schema_version": 2,
+          "title": "演示蓝牙耳机 H1",
+          "brand": "演示品牌",
+          "model": "H1",
+          "condition": "used",
+          "flaws": [
+            "左侧外壳轻微划痕"
+          ],
+          "accessories": [
+            "充电盒",
+            "充电线"
+          ],
+          "description": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+          "tags": [
+            "耳机",
+            "蓝牙",
+            "二手"
+          ],
+          "price_cents": 12900,
+          "reference_price_cents": 15900,
+          "reference_source": "课程手工构造的演示参考价，不是真实行情",
+          "reference_observed_at": "2026-11-12T01:00:00.000Z",
+          "currency": "CNY",
+          "stock": 3,
+          "status": "draft",
+          "images": [
+            {
+              "id": "headphones-front",
+              "url": "/assets/headphones-front.svg",
+              "mime_type": "image/svg+xml",
+              "kind": "schematic"
+            }
+          ],
+          "facts_confirmed": true,
+          "created_at": "2026-11-12T01:00:00.000Z",
+          "updated_at": "2026-11-12T01:00:00.000Z",
+          "draft_id": "draft-demo-headphones-001"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "product_id": "demo-headphones-001",
+            "title": "演示H1蓝牙耳机 含盒线",
+            "selling_points": [
+              "含充电盒与充电线",
+              "左侧外壳轻微划痕"
+            ],
+            "tags": [
+              "耳机",
+              "二手"
+            ]
+          }
+        }
+      },
+      "calls": {
+        "model": 1
+      }
+    },
+    {
+      "name": "尚未确认",
+      "input": {
+        "product": {
+          "id": "demo-headphones-001",
+          "schema_version": 2,
+          "title": "演示蓝牙耳机 H1",
+          "brand": "演示品牌",
+          "model": "H1",
+          "condition": "used",
+          "flaws": [
+            "左侧外壳轻微划痕"
+          ],
+          "accessories": [
+            "充电盒",
+            "充电线"
+          ],
+          "description": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+          "tags": [
+            "耳机",
+            "蓝牙",
+            "二手"
+          ],
+          "price_cents": 12900,
+          "reference_price_cents": 15900,
+          "reference_source": "课程手工构造的演示参考价，不是真实行情",
+          "reference_observed_at": "2026-11-12T01:00:00.000Z",
+          "currency": "CNY",
+          "stock": 3,
+          "status": "draft",
+          "images": [
+            {
+              "id": "headphones-front",
+              "url": "/assets/headphones-front.svg",
+              "mime_type": "image/svg+xml",
+              "kind": "schematic"
+            }
+          ],
+          "facts_confirmed": false,
+          "created_at": "2026-11-12T01:00:00.000Z",
+          "updated_at": "2026-11-12T01:00:00.000Z",
+          "draft_id": "draft-demo-headphones-001"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    },
+    {
+      "name": "生成失败",
+      "input": {
+        "product": {
+          "id": "demo-headphones-001",
+          "schema_version": 2,
+          "title": "演示蓝牙耳机 H1",
+          "brand": "演示品牌",
+          "model": "H1",
+          "condition": "used",
+          "flaws": [
+            "左侧外壳轻微划痕"
+          ],
+          "accessories": [
+            "充电盒",
+            "充电线"
+          ],
+          "description": "演示蓝牙耳机H1，左侧外壳轻微划痕，含充电盒和充电线。",
+          "tags": [
+            "耳机",
+            "蓝牙",
+            "二手"
+          ],
+          "price_cents": 12900,
+          "reference_price_cents": 15900,
+          "reference_source": "课程手工构造的演示参考价，不是真实行情",
+          "reference_observed_at": "2026-11-12T01:00:00.000Z",
+          "currency": "CNY",
+          "stock": 3,
+          "status": "draft",
+          "images": [
+            {
+              "id": "headphones-front",
+              "url": "/assets/headphones-front.svg",
+              "mime_type": "image/svg+xml",
+              "kind": "schematic"
+            }
+          ],
+          "facts_confirmed": true,
+          "created_at": "2026-11-12T01:00:00.000Z",
+          "updated_at": "2026-11-12T01:00:00.000Z",
+          "draft_id": "draft-demo-headphones-001"
+        }
+      },
+      "expected": {
+        "status": 502,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "failure": "upstream"
+      },
+      "calls": {
+        "model": 1
+      },
+      "forbidden_strings": [
+        "SIMULATED_UPSTREAM_FAILURE"
+      ]
+    }
+  ]
+}

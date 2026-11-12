@@ -1,0 +1,5 @@
+flowchart LR
+    P["L05 职责分工"]
+    P --- R0["public/record.html<br/>申请权限、录音、上传和展示状态"]
+    P --- R1["server/services/asr.js<br/>按所选服务要求处理真实音频"]
+    P --- R2["server/routes/asr.js<br/>串联转写与清洗并清理临时文件"]

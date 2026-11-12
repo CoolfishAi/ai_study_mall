@@ -1,0 +1,15 @@
+{
+  "invalid_json": "{not-json",
+  "parseable_but_invalid": {"amount": "-25.00", "date": "2026-02-30", "category": "unknown"},
+  "wrong_price_unit": {"price_cents": 129.5},
+  "upstream_failure": {"status": 500, "body": {"error": {"message": "local simulated provider failure"}}},
+  "timeout": {"description": "本地上游暂不返回，客户端须按超时策略结束"},
+  "unknown_tool": {"id": "call-unknown", "type": "function", "function": {"name": "delete_everything", "arguments": "{}"}},
+  "malformed_arguments": {"id": "call-bad", "type": "function", "function": {"name": "check_stock", "arguments": "{bad"}},
+  "counterexample_messages": {
+    "L01": "有200状态就代表回答一定正确。",
+    "L10": "JSON.parse成功就可以直接记账。",
+    "L19": "RAG相似度最高的片段必然能回答问题。",
+    "L20": "模型选择工具后就自动有权限执行。"
+  }
+}

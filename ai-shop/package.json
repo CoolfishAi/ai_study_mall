@@ -5,7 +5,8 @@
   "main": "server/app.js",
   "scripts": {
     "dev": "node --watch server/app.js",
-    "start": "node server/app.js"
+    "start": "node server/app.js",
+    "test": "node --test"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

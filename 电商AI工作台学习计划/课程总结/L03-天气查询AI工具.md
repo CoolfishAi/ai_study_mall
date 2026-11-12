@@ -4,6 +4,8 @@
 > **课程序号**：L03（第 3 课 / 共 10 课）
 > **对应文件**：ai-shop · `server/services/weather.js`、`server/routes/weather.js`
 
+> **实践入口**：[运行、示例边界与交付模板](../01-实践与验收约定.md)。本总结为课后目标；未标注“完整模块”的代码为接线片段，需补齐导入、页面元素与模块导出。必做／选做以阶段计划为准。
+
 ---
 
 ## 一、课程整体说明
@@ -105,13 +107,42 @@ ai-shop/server/
 
 ## 七、代码示例及逐行讲解
 
-**server/services/weather.js**
+**先升级 server/services/ai.js 的公共接口**
+
+沿用 L01 目标版本中的 `client`、`MODEL` 和 `SYSTEM_PROMPT`，用下面的函数和导出替换原 `callLLM()` 与 `module.exports`。本课新增 `chat()`；同时预留 L04 的 `maxTokens`、L20 的完整响应 `complete()`，后续示例都依赖这一接口。
+
+```js
+async function complete(messages, { maxTokens, tools, timeoutMs = 30000 } = {}) {
+  const params = { model: MODEL, messages };
+  if (maxTokens !== undefined) params.max_tokens = maxTokens;
+  if (tools !== undefined) params.tools = tools;
+  return client.chat.completions.create(params, { timeout: timeoutMs, maxRetries: 0 });
+}
+async function chat(messages, options = {}) {
+  const response = await complete(messages, options);
+  const answer = response.choices?.[0]?.message?.content;
+  if (typeof answer !== 'string' || !answer.trim()) throw new Error('模型未返回有效文本');
+  return answer;
+}
+function callLLM(question) {
+  return chat([
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: question },
+  ]);
+}
+module.exports = { callLLM, chat, complete };
+```
+
+`callLLM()` 保持已有页面可用；`chat()` 返回文本；`complete()` 返回 SDK 完整响应供工具调用读取 `tool_calls`。所选模型是否支持工具调用、视觉、结构化输出须分别核对，兼容文本接口不代表支持所有能力。
+
+**server/services/weather.js（接口适配示意，不能直接请求）**
 
 ```js
 async function getWeather(city) {                        // 1
   const key = process.env.WEATHER_KEY;                   // 2
   const url = `https://api.example.com/weather?city=${encodeURIComponent(city)}&key=${key}`; // 3
-  const res = await fetch(url);                          // 4
+  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error('天气服务请求失败');                          // 4
   const data = await res.json();                         // 5
   if (data.code !== 200) throw new Error('城市不存在');   // 6
   return { temp: data.temp, text: data.text };           // 7
@@ -122,8 +153,8 @@ module.exports = { getWeather };                         // 8
 逐行讲解：
 1. 定义查询函数，接收城市名。
 2. 天气服务的 Key 同样放 .env。
-3. 拼 URL；`encodeURIComponent` 处理中文城市名，防止乱码。
-4. Node 18+ 自带 fetch，直接发 GET 请求。
+3. `api.example.com` 是占位域名；必须根据实际服务商文档替换地址、鉴权和响应字段，不能作为可运行地址。拼 URL；`encodeURIComponent` 处理中文城市名，防止乱码。
+4. 本课程统一使用仓库固定的 Node 24；fetch 同时检查 HTTP 状态并设置10秒超时。
 5. 响应体解析成 JSON。
 6. 业务码不对（查不到城市）就抛错，让路由层的 catch 接住。
 7. 只挑需要的字段返回（温度、天气文字），不把整包数据漏给下游。
@@ -137,7 +168,7 @@ const router = express.Router();                                     // 2
 const { getWeather } = require('../services/weather');               // 3
 const { chat } = require('../services/ai');                          // 4
 
-router.get('/api/weather', async (req, res) => {                     // 5
+router.get('/weather', async (req, res) => {                     // 5
   const { city } = req.query;                                        // 6
   if (!city) return res.status(400).json({ code: 1, msg: '请输入城市' }); // 7
   try {
@@ -148,7 +179,7 @@ router.get('/api/weather', async (req, res) => {                     // 5
     ]);
     res.json({ code: 0, data: { report: answer } });                 // 10
   } catch (err) {
-    res.json({ code: 1, msg: err.message === '城市不存在' ? err.message : '服务异常，请稍后再试' }); // 11
+    res.status(err.message === '城市不存在' ? 404 : 502).json({ code: 1, msg: err.message === '城市不存在' ? err.message : '服务异常，请稍后再试' }); // 11
   }
 });
 module.exports = router;                                             // 12
@@ -162,7 +193,7 @@ module.exports = router;                                             // 12
 9. 第二步编排：数据注入 Prompt。system 里写死「不得编造」做幻觉防护；user 里拼数据并明确输出格式。
 10. 成功返回 AI 润色后的一句话。
 11. 错误分支区分「城市不存在」和其他异常，给用户友好提示而不是 500 裸错误。
-12. 导出路由，在 app.js 里 `app.use(require('./routes/weather'))` 挂载。
+12. 导出路由，在 app.js 里 `app.use('/api', require('./routes/weather'))` 挂载。
 
 ---
 

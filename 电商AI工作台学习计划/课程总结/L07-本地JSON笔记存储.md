@@ -4,6 +4,8 @@
 > **课程序号**：L07（第 7 课 / 共 10 课）
 > **对应文件**：ai-shop · `server/utils/db.js`、`server/routes/notes.js`、`server/data/notes.json`
 
+> **实践入口**：[运行、示例边界与交付模板](../01-实践与验收约定.md)。本总结为课后目标；未标注“完整模块”的代码为接线片段，需补齐导入、页面元素与模块导出。必做／选做以阶段计划为准。
+
 ---
 
 ## 一、课程整体说明
@@ -19,7 +21,7 @@
 | 持久化 | 数据存到硬盘，刷新页面、重启服务都不丢 |
 | 全量读改写 | 读整个文件 → 修改 → 整个写回去；数据量小时够用 |
 | 并发写坏 | 两个请求同时写一个文件，互相覆盖甚至写坏 JSON |
-| Promise 串行队列 | 让写操作排成一队依次执行，最简单的并发保护 |
+| Promise 串行队列 | 让写操作排成一队依次执行，单进程内的并发保护；整个读改写须排队 |
 | RESTful | 接口命名规范：GET 列表、GET :id 单条、POST 新建、DELETE 删除 |
 | AI 关键词 | 存笔记前让 AI 提取一个核心词当分类标识 |
 
@@ -27,8 +29,8 @@
 
 ## 二、知识要点回顾
 
-1. **JSON 存储封装**：`utils/db.js` 提供 `readData()` / `writeData(arr)`；所有写操作用「读全量 → push → 写全量」。数据量小时够用，L10 换 SQLite。
-2. **并发写坏文件**：多个请求同时写会互相覆盖甚至写坏 JSON。最简保护：写操作串行化（Promise 队列）。理解这个问题，就理解了为什么要上数据库。
+1. **JSON 存储封装**：`utils/db.js` 提供 `readData()` / `updateData(mutator)`；所有写操作用「读全量 → push → 写全量」。数据量小时够用，L10 换 SQLite。
+2. **并发写坏文件**：多个请求同时写会互相覆盖甚至写坏 JSON。最简保护：完整读改写串行化（Promise 队列）。理解这个问题，就理解了为什么要上数据库。
 3. **AI 产出结构化字段**：存笔记前先问 AI 提取 1 个核心关键词——`为当前笔记提取1个核心关键词，作为分类标识，只输出关键词本身`。该字段在 L08 升级为标签数组。
 4. **RESTful 统一**：`GET /api/notes` 列表（按时间倒序）、`GET /api/notes/:id` 单条、（进阶）`DELETE /api/notes/:id`。
 
@@ -58,7 +60,7 @@ flowchart TD
 graph LR
     A[前端各工具页<br/>摘要/语音笔记等] -->|保存为笔记| B[Express 路由<br/>/api/notes]
     B -->|先问AI| C[AI 服务层<br/>提取关键词]
-    B -->|读写走队列| D[utils/db.js<br/>readData / writeData]
+    B -->|读写走队列| D[utils/db.js<br/>readData / updateData]
     D --> E[(server/data/<br/>notes.json)]
 ```
 
@@ -73,7 +75,7 @@ mindmap
   root((L07 JSON笔记存储))
     fs文件读写
       readData 封装
-      writeData 封装
+      updateData完整读改写
       全量读改写模式
     数据结构
       笔记对象字段
@@ -96,7 +98,7 @@ mindmap
 ```
 ai-shop/server/
 ├── utils/
-│   └── db.js           # 本课新建: readData / writeData + 写队列
+│   └── db.js           # 本课新建: readData / updateData + 写队列
 ├── routes/
 │   └── notes.js        # 本课新建: 笔记增查删
 └── data/
@@ -107,85 +109,113 @@ ai-shop/server/
 
 ## 七、代码示例及逐行讲解
 
-**server/utils/db.js**
+本节为本课完成后的目标实现；AI 调用沿用 L03 引入的 `chat(messages)`。路由文件内只写资源路径，在入口以 `/api` 挂载。
+
+**server/utils/db.js（完整模块）**
 
 ```js
-const fs = require('fs');                                   // 1
-const path = require('path');                               // 2
-const FILE = path.join(__dirname, '../data/notes.json');    // 3
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const FILE = path.join(__dirname, '../data/notes.json');
+let queue = Promise.resolve();
 
-let queue = Promise.resolve();                              // 4
-
-function readData() {                                       // 5
-  if (!fs.existsSync(FILE)) return [];                      // 6
-  return JSON.parse(fs.readFileSync(FILE, 'utf-8'));        // 7
+async function load() {
+  try {
+    const data = JSON.parse(await fs.readFile(FILE, 'utf8'));
+    if (!Array.isArray(data)) throw new Error('笔记文件必须是数组');
+    return data;
+  } catch (err) {
+    if (err.code === 'ENOENT') return [];
+    throw err; // 损坏、权限错误不能伪装成空数据
+  }
 }
 
-function writeData(arr) {                                   // 8
-  queue = queue.then(() =>                                  // 9
-    fs.promises.writeFile(FILE, JSON.stringify(arr, null, 2)) // 10
-  );
-  return queue;                                             // 11
+function readData() {
+  return queue.then(() => load());
 }
 
-module.exports = { readData, writeData };                   // 12
+function updateData(mutator) {
+  const operation = queue.then(async () => {
+    await fs.mkdir(path.dirname(FILE), { recursive: true });
+    const data = await load(); // 读、修改、写都在同一个队列任务里
+    const result = await mutator(data);
+    const temp = `${FILE}.${randomUUID()}.tmp`;
+    try {
+      await fs.writeFile(temp, JSON.stringify(data, null, 2), { flag: 'wx' });
+      await fs.rename(temp, FILE); // 完整写入后再替换，避免读到半份 JSON
+    } finally {
+      await fs.rm(temp, { force: true });
+    }
+    return result;
+  });
+  queue = operation.catch(() => {}); // 维持队列可用；调用者仍收到本次失败
+  return operation;
+}
+
+module.exports = { readData, updateData };
 ```
 
-逐行讲解：
-1-2. fs 负责文件读写，path 拼跨平台安全的路径。
-3. 数据文件固定位置：server/data/notes.json。
-4. **串行队列核心**：queue 是一条 Promise 链，每个写操作排队挂在链尾。
-5-7. 读数据：文件不存在返回空数组（首次运行不报错），否则解析 JSON。
-8-11. 写数据：不直接写，而是 `queue.then(...)` 排队——前一个写完才开始下一个，彻底避免并发互相覆盖。
-10. `JSON.stringify(arr, null, 2)` 带缩进写入，文件可读性好。
-12. 导出两个函数。
+- `load()` 只把文件不存在视为首次空数据，解析失败保留原文件并报告错误。
+- 仅把 `writeFile` 排队不够：两个请求可能先读到同一旧数组，后写覆盖先写。`updateData()` 把整个读改写操作排队。
+- 临时文件与目标文件位于同一目录，写完后替换。这个教学实现适用于单进程，不提供跨进程锁，也不承诺断电后的持久性；多进程部署前迁到数据库。
+- AI 请求应在进入队列前完成，避免占用写队列等待上游服务。
 
-**server/routes/notes.js**
+**server/routes/notes.js（完整模块）**
 
 ```js
-router.post('/api/notes', async (req, res) => {             // 1
-  const { type = 'text', content } = req.body;              // 2
-  if (!content) return res.status(400).json({ code: 1, msg: '缺少内容' }); // 3
-  try {
-    const keyword = (await chat([                           // 4
-      { role: 'user', content: `为当前笔记提取1个核心关键词，作为分类标识，只输出关键词本身：${content}` },
-    ])).trim().slice(0, 20);                                // 5
+const express = require('express');
+const { randomUUID } = require('node:crypto');
+const { chat } = require('../services/ai');
+const { readData, updateData } = require('../utils/db');
+const router = express.Router();
 
-    const note = {                                          // 6
-      id: Date.now().toString(),                            // 7
-      type, content, keyword,
-      createdAt: new Date().toISOString(),                  // 8
+router.post('/notes', async (req, res) => {
+  const { type = 'text', content } = req.body || {};
+  if (typeof content !== 'string' || !content.trim() || content.length > 10000 ||
+      !['text', 'summary', 'audio', 'image'].includes(type)) {
+    return res.status(400).json({ code: 1, msg: '笔记内容或类型不合法' });
+  }
+  try {
+    const keyword = (await chat([
+      { role: 'user', content: `提取1个核心关键词，只输出关键词：${content}` },
+    ])).trim().slice(0, 20);
+    const note = {
+      id: randomUUID(), type, content: content.trim(), keyword,
+      createdAt: new Date().toISOString(),
     };
-    const arr = readData();                                 // 9
-    arr.push(note);                                         // 10
-    await writeData(arr);                                   // 11
-    res.json({ code: 0, data: note });                      // 12
+    await updateData(notes => { notes.push(note); });
+    res.status(201).json({ code: 0, data: note });
   } catch (err) {
-    res.json({ code: 1, msg: '保存失败' });                  // 13
+    res.status(500).json({ code: 1, msg: '保存失败，请稍后重试' });
   }
 });
 
-router.get('/api/notes', (req, res) => {                    // 14
-  const list = readData().sort((a, b) =>                    // 15
-    b.createdAt.localeCompare(a.createdAt));
-  res.json({ code: 0, data: list });
+router.get('/notes', async (req, res) => {
+  try {
+    const list = (await readData()).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    res.json({ code: 0, data: list });
+  } catch (err) {
+    res.status(500).json({ code: 1, msg: '读取失败，请稍后重试' });
+  }
 });
 
-router.get('/api/notes/:id', (req, res) => {                // 16
-  const note = readData().find(n => n.id === req.params.id); // 17
-  if (!note) return res.json({ code: 1, msg: '笔记不存在' });
-  res.json({ code: 0, data: note });
+router.get('/notes/:id', async (req, res) => {
+  try {
+    const note = (await readData()).find(n => n.id === req.params.id);
+    if (!note) return res.status(404).json({ code: 1, msg: '笔记不存在' });
+    res.json({ code: 0, data: note });
+  } catch (err) {
+    res.status(500).json({ code: 1, msg: '读取失败，请稍后重试' });
+  }
 });
+
+module.exports = router;
 ```
 
-逐行讲解：
-1-3. 新建笔记接口：内容为空直接 400。
-4. 存之前先让 AI 提取核心关键词——AI 顺带产出结构化字段。
-5. 清洗 AI 输出：去首尾空白、防超长截到 20 字。
-6-8. 组装笔记对象：id 用时间戳字符串（简单够用）、createdAt 用标准时间。
-9-11. 经典「全量读改写」：读数组 → push → 排队写回。
-14-15. 列表接口：按 createdAt 倒序（localeCompare 比较字符串时间），最新的在前。
-16-17. 单条接口：按 id 查找，RESTful 风格 `:id` 从路径参数取。
+入口新增 `app.use('/api', require('./routes/notes'))`，放在 404 处理之前。`readData()` 现在是异步接口，后续 L08 的调用也必须 `await`。
+
+**必做验收**：并发保存 10 条，最终恰好新增 10 条且 ID 唯一；让一次修改函数抛错后，下一次保存仍成功；预先写入损坏 JSON，接口报错且不覆盖原文件。只验证“JSON 能打开”不足以证明数据没有丢失。
 
 ---
 
@@ -193,7 +223,7 @@ router.get('/api/notes/:id', (req, res) => {                // 16
 
 | 现象 | 原因 | 解决 |
 | :--- | :--- | :--- |
-| 快速连存后 JSON 文件打不开 | 并发写互相覆盖 | 写操作进 Promise 串行队列 |
+| 快速连存后 JSON 文件打不开 | 并发写互相覆盖 | 整个读改写进队列，失败后队列可继续 |
 | 首次运行读文件报错 | notes.json 还不存在 | readData 里判断文件不存在返回 [] |
 | 列表顺序乱 | 没排序或字符串比较方式不对 | 按 createdAt 倒序用 localeCompare |
 | AI 关键词带引号换行 | AI 输出没清洗 | trim + slice，必要时再过滤标点 |
@@ -213,6 +243,6 @@ router.get('/api/notes/:id', (req, res) => {                // 16
 
 **参考答案**
 1. 读全量 → 修改（push）→ 写回全量；适合个人项目的小数据量。
-2. 多请求同时写会互相覆盖甚至写坏 JSON；用 Promise 队列把写操作串行化。
+2. 多请求同时写会互相覆盖甚至写坏 JSON；用 Promise 队列把完整读改写串行化，限制在单进程使用。
 3. id、type、content、keyword、createdAt；keyword 在 L08 升级为最多 3 个的标签数组。
 4. RESTful：GET /api/notes 列表、GET /api/notes/:id 单条、POST /api/notes 新建（进阶 DELETE 删除）。

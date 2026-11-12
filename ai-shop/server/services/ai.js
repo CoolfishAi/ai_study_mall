@@ -1,22 +1,39 @@
-// L01 核心练习文件：AI 调用服务
-// 任务：完成 TODO-1 和 TODO-2，让 callLLM(question) 能返回 AI 回答文本
-
+// L01：配置只在服务端读取，callLLM(question) 返回有效的回答文本。
 require('dotenv').config();
 const OpenAI = require('openai');
 
 // 密钥全部走环境变量（今天的红线：代码里不出现任何明文 Key）
 // 优先使用 DeepSeek（配置了 DEEPSEEK_API_KEY 即生效），否则回退 Z.ai
-const hasDeepSeek = Boolean(process.env.DEEPSEEK_API_KEY);
+const hasDeepSeek = Boolean(process.env.DEEPSEEK_API_KEY?.trim());
+const prefix = hasDeepSeek ? 'DEEPSEEK' : 'ZAI';
+const apiKey = process.env[`${prefix}_API_KEY`]?.trim();
+const baseURL = process.env[`${prefix}_BASE_URL`]?.trim();
+const MODEL = process.env[`${prefix}_MODEL`]?.trim();
+
+if (!apiKey || !baseURL || !MODEL) {
+  throw new Error(`请补齐 ${prefix}_API_KEY、${prefix}_BASE_URL 和 ${prefix}_MODEL`);
+}
+
+try {
+  const url = new URL(baseURL);
+  if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+} catch {
+  throw new Error(`${prefix}_BASE_URL 必须是有效的 HTTP(S) 地址`);
+}
+
+const timeout = process.env.LLM_TIMEOUT_MS === undefined
+  ? 30000
+  : Number(process.env.LLM_TIMEOUT_MS);
+if (!Number.isInteger(timeout) || timeout < 100 || timeout > 120000) {
+  throw new Error('LLM_TIMEOUT_MS 必须是100到120000的整数');
+}
 
 const client = new OpenAI({
-  apiKey: hasDeepSeek ? process.env.DEEPSEEK_API_KEY : process.env.ZAI_API_KEY,
-  baseURL: hasDeepSeek ? process.env.DEEPSEEK_BASE_URL : process.env.ZAI_BASE_URL,
+  apiKey,
+  baseURL,
+  timeout,
+  maxRetries: 0, // L01 每次只发一个上游请求，避免重试延长等待或重复计费。
 });
-
-// DeepSeek 也兼容 OpenAI 协议
-const MODEL = hasDeepSeek
-  ? process.env.DEEPSEEK_MODEL || 'deepseek-chat'
-  : process.env.ZAI_MODEL;
 
 // 极简助手的系统人设 —— Prompt 四要素的第一次落地
 const SYSTEM_PROMPT =
@@ -28,20 +45,17 @@ const SYSTEM_PROMPT =
  * @returns {Promise<string>} AI 回答文本
  */
 async function callLLM(question) {
-  // TODO-1：组装 messages 数组（两种角色）
   const messages = [
-    // 在这里写你的代码
-    { role: 'system', content: SYSTEM_PROMPT},
-    { role: 'user',   content: question }
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: question },
   ];
 
-  // TODO-2：发起对话请求并取出回答文本
-
-  const response = await client.chat.completions.create({model:MODEL,messages});
-
-  const answer = response.choices[0].message.content;
-
-  return answer;
+  const response = await client.chat.completions.create({ model: MODEL, messages });
+  const choice = response.choices?.[0];
+  const answer = choice?.message?.content;
+  if (choice?.finish_reason === 'length') throw new Error('模型回答被截断');
+  if (typeof answer !== 'string' || !answer.trim()) throw new Error('模型未返回有效文本');
+  return answer.trim();
 }
 
 module.exports = { callLLM };

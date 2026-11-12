@@ -1,5 +1,4 @@
-// L01 核心练习文件：对话路由
-// 任务：完成 TODO-3 和 TODO-4，让 POST /api/chat 可用且健壮
+// L01：先校验输入，再调用模型；上游异常统一返回502。
 
 const express = require('express');
 const { callLLM } = require('../services/ai');
@@ -11,23 +10,18 @@ const router = express.Router();
 //   失败：{ code: 1, msg: '原因' }
 
 router.post('/chat', async (req, res) => {
-  // TODO-3：参数校验（先校验再调 AI，不浪费一次计费调用）
-  //从 req.body 取出 question
-  const { question } = req.body;
-  // 参数校验（先校验再调 AI，不浪费一次计费调用）
-  if (!question) {
-    res.status(400).json({ code: 1, msg: 'question 不能为空' })
-    return;
+  const { question } = req.body || {};
+  if (typeof question !== 'string' || !question.trim() || question.length > 2000) {
+    return res.status(400).json({ code: 1, msg: '请输入不超过2000字的问题' });
   }
   try {
-    // TODO-4：调用 AI 服务并返回成功响应
-    const answer = await callLLM(question)
+    const answer = await callLLM(question.trim());
     res.json({ code: 0, data: { answer } });
 
-  } catch (err) {
-    // 已经写好：上游 AI 异常时的统一兜底（体会「不让 500 裸奔」）
-    console.error('[chat] AI调用失败:', err.message);
-    res.status(500).json({ code: 1, msg: 'AI服务异常，请稍后重试' });
+  } catch {
+    // 不把上游错误正文、用户问题或凭据写入日志和响应。
+    console.error('[chat] AI请求失败');
+    res.status(502).json({ code: 1, msg: 'AI服务异常，请稍后重试' });
   }
 });
 

@@ -2,7 +2,9 @@
 
 > **所属阶段**：阶段一 · 基础AI能力筑基（L01-L10）
 > **课程序号**：L01（第 1 课 / 共 10 课）
-> **对应文件**：ai-shop · `server/app.js`、`server/services/ai.js`
+> **对应文件**：ai-shop · `server/app.js`、`server/services/ai.js`、`server/routes/chat.js`
+
+> **实践入口**：[运行、示例边界与交付模板](../01-实践与验收约定.md)。本总结为课后目标；未标注“完整模块”的代码为接线片段，需补齐导入、页面元素与模块导出。必做／选做以阶段计划为准。
 
 ---
 
@@ -56,7 +58,7 @@ graph LR
     A[客户端<br/>Postman / 浏览器] -->|POST {question}| B[Express 入口<br/>server/app.js]
     B -->|调用| C[AI 服务层<br/>server/services/ai.js]
     C -->|HTTPS| D[大模型 API<br/>云端]
-    E[(.env<br/>OPENAI_API_KEY)] -.->|SDK 自动读取| C
+    E[(.env<br/>DEEPSEEK_API_KEY)] -.->|服务端读取| C
     D -.->|响应沿原路返回| A
 ```
 
@@ -70,7 +72,7 @@ graph LR
 mindmap
   root((L01 单文件AI对话接口))
     环境与依赖
-      Node.js 与 npm
+      Node.js 与 pnpm
       Express 框架
       大模型官方SDK
       dotenv 密钥管理
@@ -100,8 +102,9 @@ ai-shop/
 ├── server/
 │   ├── services/
 │   │   └── ai.js          # 封装大模型调用（本课新建）
-│   └── app.js             # 入口：中间件 + 路由（本课新建）
-├── .env                   # OPENAI_API_KEY=xxx（永不提交 git）
+│   ├── routes/chat.js     # 本课对话路由
+│   └── app.js             # 入口：中间件 + 路由挂载
+├── .env                   # DEEPSEEK_API_KEY=xxx（永不提交 git）
 ├── .gitignore             # 里面写上 .env、node_modules
 └── package.json           # express / openai / dotenv
 ```
@@ -110,82 +113,77 @@ ai-shop/
 
 ## 七、代码示例及逐行讲解
 
-**server/services/ai.js**
+**与当前练习代码的关系**：本课维持 `callLLM(question)` 接口和 `server/routes/chat.js` 的拆分。下面是完成后的服务目标版本；L03 才新增通用 `chat(messages, options)`，兼容保留 `callLLM()`，不会要求把已有对话路由推倒重写。
+
+当前仓库已完成L01，并在下面的核心示例基础上增加URL／端口校验、`LLM_TIMEOUT_MS`可配置超时、截断回答校验和`createApp()`测试入口。具体实现与自动化／真实服务验收状态见 [L01练习指引](../../ai-shop/L01-练习指引.md)；从`ai-shop/`执行`pnpm test`可运行本地HTTP回归。
+
+**server/services/ai.js（完整模块）**
 
 ```js
-require('dotenv').config();                          // 1
-const OpenAI = require('openai');                    // 2
+require('dotenv').config();
+const OpenAI = require('openai');
+const hasDeepSeek = Boolean(process.env.DEEPSEEK_API_KEY);
+const apiKey = hasDeepSeek ? process.env.DEEPSEEK_API_KEY : process.env.ZAI_API_KEY;
+const baseURL = hasDeepSeek ? process.env.DEEPSEEK_BASE_URL : process.env.ZAI_BASE_URL;
+const MODEL = hasDeepSeek ? process.env.DEEPSEEK_MODEL : process.env.ZAI_MODEL;
+if (!apiKey || !baseURL || !MODEL) throw new Error('请补齐所选服务商的密钥、地址和模型配置');
+const client = new OpenAI({ apiKey, baseURL, timeout: 30000, maxRetries: 0 });
+const SYSTEM_PROMPT = '你是极简助手，只回答问题核心，不输出多余内容，不输出客套话。';
 
-const client = new OpenAI({                          // 3
-  apiKey: process.env.OPENAI_API_KEY,                // 4
-  baseURL: process.env.OPENAI_BASE_URL,              // 5
-});
-
-async function chat(messages) {                      // 6
-  const res = await client.chat.completions.create({ // 7
-    model: 'glm-4-flash',                            // 8
-    messages,                                        // 9
-  });
-  return res.choices[0].message.content;             // 10
-}
-
-module.exports = { chat };                           // 11
-```
-
-逐行讲解：
-1. 加载 .env 文件，把里面的键值放进 `process.env`，必须最先执行。
-2. 引入大模型官方 SDK。
-3. 创建一个客户端实例，后续所有对话都靠它。
-4. 密钥从环境变量读，代码里看不到明文 Key。
-5. 如果用的是兼容 OpenAI 协议的第三方服务（如 Z.ai/GLM），在这里换地址。
-6. 定义 `chat` 函数：接收 messages 数组，返回 AI 的回答文本。
-7. 调用「对话补全」接口，这是所有大模型最核心的接口。
-8. 指定模型名（初学者先用免费/便宜的）。
-9. 把外面的 messages 原样传进去（简写写法）。
-10. 响应结构是 `choices` 数组，取第 0 条里的 `message.content` 就是回答文本。
-11. 导出函数，别的文件才能 `require` 它。
-
-**server/app.js**
-
-```js
-const express = require('express');                  // 1
-const { chat } = require('./services/ai');           // 2
-const app = express();                               // 3
-
-app.use(express.json());                             // 4
-
-app.post('/api/chat', async (req, res) => {          // 5
-  const { question } = req.body;                     // 6
-  if (!question) {                                   // 7
-    return res.status(400).json({ code: 1, msg: '参数缺失' });
-  }
-  try {                                              // 8
-    const messages = [                               // 9
-      { role: 'system', content: '你是极简助手，只回答问题核心，不输出多余内容' },
+async function callLLM(question) {
+  const response = await client.chat.completions.create({
+    model: MODEL,
+    messages: [
+      { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: question },
-    ];
-    const answer = await chat(messages);             // 10
-    res.json({ code: 0, data: { answer } });         // 11
-  } catch (err) {
-    res.status(500).json({ code: 1, msg: 'AI服务异常' }); // 12
-  }
-});
-
-app.listen(3000, () => console.log('http://localhost:3000')); // 13
+    ],
+  });
+  const answer = response.choices?.[0]?.message?.content;
+  if (typeof answer !== 'string' || !answer.trim()) throw new Error('模型未返回有效文本');
+  return answer;
+}
+module.exports = { callLLM };
 ```
 
-逐行讲解：
-1-3. 引入 Express 和 AI 服务，创建应用实例。
-4. **必须在路由前**：让 Express 能解析 JSON 请求体，否则第 6 行拿到 undefined。
-5. 定义 POST 路由，`async` 因为里面要 await 网络请求。
-6. 从请求体里解构出 question。
-7. 参数校验：为空直接 400 返回，不浪费一次 AI 调用（省钱）。
-8. try/catch 包住所有 AI 调用——上游挂了不能让程序崩。
-9. 组装 messages：先 system 定人设，再 user 放问题，顺序不能乱。
-10. await 等待 AI 回答。
-11. 成功：统一格式 `{code:0, data:{answer}}`。
-12. 失败：统一格式 `{code:1, msg}`，前端拿到 code:1 就知道要显示错误。
-13. 监听 3000 端口，一条命令 `npm start` 即可启动。
+1. 沿用 `.env.example` 中的 `DEEPSEEK_*`／`ZAI_*` 配置，不在示例里固定模型名称或假定免费额度。
+2. 启动即检查所选服务商配置；超时30秒且关闭 SDK 自动重试，便于观察一次请求的边界。
+3. 请求依次放 system 与 user；响应先校验文本，再交给路由。
+
+**server/routes/chat.js（完整模块）**
+
+```js
+const express = require('express');
+const { callLLM } = require('../services/ai');
+const router = express.Router();
+router.post('/chat', async (req, res) => {
+  const { question } = req.body || {};
+  if (typeof question !== 'string' || !question.trim() || question.length > 2000) {
+    return res.status(400).json({ code: 1, msg: '请输入不超过2000字的问题' });
+  }
+  try {
+    const answer = await callLLM(question.trim());
+    res.json({ code: 0, data: { answer } });
+  } catch {
+    res.status(502).json({ code: 1, msg: 'AI服务异常，请稍后重试' });
+  }
+});
+module.exports = router;
+```
+
+**入口接线**：沿用仓库的 `server/app.js`，在 404 之前用 `app.use('/api', require('./routes/chat'))` 挂载；`express.json({ limit: '1mb' })` 必须在路由之前。不要同时在入口重复声明 `/api/chat`。
+
+**逐段说明**：空值、空白、非字符串及超长问题在调用上游前返回400；正常响应固定为 `{code:0,data:{answer}}`；上游失败返回502，前端同时检查 HTTP 状态与业务码。最后增加统一错误中间件，处理无效 JSON、过大请求体及 `next(err)`：
+
+```js
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status === 400 || err.status === 413 ? err.status : 500;
+  const msg = status === 400 ? '请求格式错误' : status === 413 ? '请求内容过大' : '服务异常';
+  res.status(status).json({ code: 1, msg });
+});
+```
+
+该中间件放在路由和404之后、监听端口之前。Express 4 的异步路由仍须 `try/catch` 或 `next(err)`，不能假定抛出的 Promise 会自动交给错误中间件。
 
 ---
 
@@ -216,5 +214,5 @@ app.listen(3000, () => console.log('http://localhost:3000')); // 13
 1. system 定人设和行为规则；user 是用户输入；assistant 是 AI 的历史回复（多轮对话时用来提供上下文）。
 2. 中间件按注册顺序执行，写在后面时请求体还没被解析，`req.body` 就是 undefined。
 3. 成功 `{code:0, data:{...}}`；失败 `{code:1, msg:'...'}`。
-4. 放项目根目录的 `.env` 文件，代码里用 `process.env.OPENAI_API_KEY` 读取；`.env` 必须加入 .gitignore。
+4. 放项目根目录的 `.env` 文件，代码里用 `process.env.DEEPSEEK_API_KEY` 读取；`.env` 必须加入 .gitignore。
 5. 从大模型响应的 choices 数组第 0 项里，取出 AI 回答的文本内容。

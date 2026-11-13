@@ -59,7 +59,7 @@ function check(root = ROOT) {
       } catch(e) { fail(`${rel(file)}: invalid link ${target}: ${e.message}`); }
     }
   }
-  let snippets = 0; let scenarios = 0; let diagrams = 0;
+  let snippets = 0; let scenarios = 0; let diagrams = 0; let teachingLessons = 0;
   for (const {id,file} of lessons) {
     const s = fs.readFileSync(file,'utf8');
     try {
@@ -85,6 +85,27 @@ function check(root = ROOT) {
     const js = [...s.matchAll(/```(?:js|javascript)\s*\n([\s\S]*?)\n```/g)];
     if (js.length !== 3) fail(`${id}: expected 3 JavaScript snippets, found ${js.length}`);
     for (const [i,m] of js.entries()) { snippets++; try { new vm.Script(`(async function(){\n${m[1]}\n})`); } catch(e) { fail(`${id}: snippet ${i+1}: ${e.message}`); } }
+    try {
+      for (const heading of ['上课前：先确认你能接上这一课', '用大白话先串起来', '先看整个流程', '再把架构打开：文件怎样分工', '**工程落点（路径相对ai-shop/，README与personal等另标）**', '讲完再核对：本课追问的过关证据']) {
+        assert.ok(s.includes(heading), `missing ${heading}`);
+      }
+      for (const marker of ['**本步操作与观察**', '**单场景观察命令**', '**工程验收证据**']) {
+        assert.equal(s.split(marker).length - 1, 3, `expected three ${marker}`);
+      }
+      const stepCommands = [...s.matchAll(/\*\*单场景观察命令\*\*：`pnpm learn:step (L\d{2}) (\d+)`/g)];
+      assert.equal(stepCommands.length, 3, 'step command format');
+      const cases = JSON.parse(fs.readFileSync(path.join(root,'ai-shop/learning/starters',id,'cases.json'),'utf8')).cases;
+      for (const m of stepCommands) { assert.equal(m[1], id, 'step command lesson'); assert.ok(cases[Number(m[2])-1], 'step command scenario'); }
+      const questionSection = s.split('### 第一轮：合上文档讲3–5分钟')[1]?.split('### 讲完再核对：')[0] || '';
+      const questions = [...questionSection.matchAll(/^\d\. (.+)$/gm)].map(m => m[1].trim());
+      assert.equal(questions.length, 3, 'three independent Feynman questions');
+      const rubric = s.split('| 追问 | 能说明这些才算讲清 | 讲不清时怎样补练 |')[1]?.split('</details>')[0] || '';
+      const rows = rubric.split('\n').filter(l => l.startsWith('| ') && !l.startsWith('| ---')).map(l => l.split('|').slice(1,-1).map(c=>c.trim()));
+      assert.equal(rows.length, 3, 'three Feynman criteria and repairs');
+      rows.forEach((row,i) => { assert.equal(row[0],questions[i], 'criterion matches question'); assert.equal(row.length,3); assert.ok(row[1].length>10 && row[2].length>10, 'nonempty criterion and repair'); });
+      assert.ok(!s.includes('先预测相关用例会发生什么，再执行'), 'old generic step check remains');
+      teachingLessons++;
+    } catch(e) { fail(`${id}: teaching contract: ${e.message}`); }
     for (const kind of ['流程图','模块职责图','思维导图']) {
       const pattern = '!\\[[^\\]]*\\]\\(\\.\\./图解/(' + id + '-(?:商品主练习-)?' + kind + ')\\.svg\\)\\s*<details>[\\s\\S]*?```mermaid\\s*\\n([\\s\\S]*?)\\n```[\\s\\S]*?</details>';
       const image = new RegExp(pattern).exec(s);
@@ -110,7 +131,7 @@ function check(root = ROOT) {
     if (file.includes(`${path.sep}图解${path.sep}`) && !fs.existsSync(file.replace(/\.svg$/i,'.mmd'))) fail(`${rel(file)}: missing Mermaid source`);
   }
   for (const file of files.filter(f => /\.mmd$/i.test(f) && f.includes(`${path.sep}图解${path.sep}`))) if (!fs.existsSync(file.replace(/\.mmd$/i,'.svg'))) fail(`${rel(file)}: missing SVG`);
-  return {errors, markdown: markdown.length, lessons: lessons.length, snippets, scenarios, diagrams};
+  return {errors, markdown: markdown.length, lessons: lessons.length, snippets, scenarios, diagrams, teachingLessons};
 }
-if (require.main === module) { const result = check(); for (const e of result.errors) console.error(e); console.log(`Checked ${result.markdown} Markdown files, ${result.lessons} lessons, ${result.snippets} JS snippets, ${result.scenarios} scenarios, ${result.diagrams} diagrams; ${result.errors.length} errors. Mermaid rendering is not validated.`); if (result.errors.length) process.exitCode=1; }
+if (require.main === module) { const result = check(); for (const e of result.errors) console.error(e); console.log(`Checked ${result.markdown} Markdown files, ${result.lessons} lessons, ${result.snippets} JS snippets, ${result.scenarios} scenarios, ${result.diagrams} diagrams, ${result.teachingLessons} teaching contracts; ${result.errors.length} errors. Mermaid rendering and personal mastery are not validated.`); if (result.errors.length) process.exitCode=1; }
 module.exports = {check, anchors, excluded};

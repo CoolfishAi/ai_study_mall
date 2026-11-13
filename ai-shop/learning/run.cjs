@@ -19,10 +19,10 @@ function subset(actual, expected, label = 'output') {
   } else assert.deepEqual(actual, expected, `${label}与预期不一致`);
 }
 
-function executeCase(modulePath, lessonId, scenario, timeoutMs = 2000) {
+function executeCase(modulePath, lessonId, scenario, timeoutMs = 2000, options = {}) {
   return new Promise(resolve => {
     const worker = new Worker(path.join(__dirname, 'worker.cjs'), {
-      workerData: { modulePath, lessonId, case: scenario },
+      workerData: { modulePath, lessonId, case: scenario, diagnostic: options.diagnostic === true },
     });
     let settled = false;
     const finish = async result => {

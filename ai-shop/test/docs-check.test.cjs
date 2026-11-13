@@ -16,6 +16,7 @@ test('detects broken links, anchors, aggregate, and lesson cases in an isolated 
     fs.writeFileSync(path.join(root,dir,'ignored.md'), '[broken](ignored-proof-missing.md)\n');
   }
   assert.ok(!check(root).errors.some(e => e.includes('ignored-proof-missing')), 'ignored local files must not be scanned');
+  assert.deepEqual(check(root).errors, [], 'isolated source copy starts valid');
   const markdown = path.join(root,'README.md');
   const original = fs.readFileSync(markdown,'utf8');
   fs.appendFileSync(markdown, '\n[broken](missing-proof.md)\n[bad anchor](#missing-proof-anchor)\n');
@@ -43,4 +44,12 @@ test('detects broken links, anchors, aggregate, and lesson cases in an isolated 
   fs.appendFileSync(diagram, '\n  BROKEN["changed source"]\n');
   errors = check(root).errors;
   assert.ok(errors.some(e => e.includes('L03: Mermaid source mismatch L03-商品主练习-流程图')), errors.join('\n'));
+  const stepLesson = path.join(root,'电商AI工作台学习计划/逐课学习/L02-前端对话页面实现.md');
+  fs.writeFileSync(stepLesson,fs.readFileSync(stepLesson,'utf8').replace('**本步操作与观察**','删除了一步的具体观察'));
+  errors = check(root).errors;
+  assert.ok(errors.some(e => e.includes('L02: teaching contract')), errors.join('\n'));
+  const feynmanLesson = path.join(root,'电商AI工作台学习计划/逐课学习/L04-智能文本摘要工具.md');
+  fs.writeFileSync(feynmanLesson,fs.readFileSync(feynmanLesson,'utf8').replace(/\| max_tokens为什么不能代替字符计数？[^\n]+\n/,''));
+  errors = check(root).errors;
+  assert.ok(errors.some(e => e.includes('L04: teaching contract')), errors.join('\n'));
 });

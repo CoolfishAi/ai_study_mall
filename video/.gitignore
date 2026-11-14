@@ -1,0 +1,7 @@
+node_modules/
+out/
+.cache/
+public/audio/music/
+public/audio/mix-*.wav
+__pycache__/
+.DS_Store

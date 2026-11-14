@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "lessons": [
+    {
+      "lesson_id": "L01",
+      "status": "ready",
+      "composition_id": "L01",
+      "source": "video/src/lessons/L01.tsx",
+      "content_version": "3d0253bea2b4547a0834fc82df6bdca59347e959cf051c6a9f98efede8c5d620",
+      "video": {
+        "path": "电商AI工作台学习计划/动画/assets/L01.mp4",
+        "bytes": 2814152,
+        "sha256": "6ff978834ce31a5c632112d56faa34c364372ba064bb18100e3f7de14dc0facc"
+      },
+      "poster": {
+        "path": "电商AI工作台学习计划/动画/assets/L01.webp",
+        "bytes": 47286,
+        "sha256": "46a41314b5eb7411664e255b8e4feb5763cbc7f73c7d3bc5146a57d0c6447245"
+      },
+      "metadata": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "duration": 90,
+        "frames": 2700,
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "color_space": "bt709",
+        "color_range": "tv",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "audio": false
+      },
+      "checks": {
+        "source_contract": true,
+        "export_decoded": true,
+        "visual_review": true,
+        "learner_understanding": false
+      }
+    },
+    {
+      "lesson_id": "L15",
+      "status": "ready",
+      "composition_id": "L15",
+      "source": "video/src/lessons/L15.tsx",
+      "content_version": "476d008e817c46815efc54112f0f7761eb1975cb6dbee952790737e26b4dba9a",
+      "video": {
+        "path": "电商AI工作台学习计划/动画/assets/L15.mp4",
+        "bytes": 2054846,
+        "sha256": "afd8322b66d834bb5d6778c5b2ec79364a979cc2f601366815c7961868c6ca56"
+      },
+      "poster": {
+        "path": "电商AI工作台学习计划/动画/assets/L15.webp",
+        "bytes": 51450,
+        "sha256": "9f55225f2d2c15f58e9d7b6c839c894d17ea0bf884b08e22f5a3bc9a0876e383"
+      },
+      "metadata": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "duration": 84,
+        "frames": 2520,
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "color_space": "bt709",
+        "color_range": "tv",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "audio": false
+      },
+      "checks": {
+        "source_contract": true,
+        "export_decoded": true,
+        "visual_review": true,
+        "learner_understanding": false
+      }
+    },
+    {
+      "lesson_id": "L20",
+      "status": "ready",
+      "composition_id": "L20",
+      "source": "video/src/lessons/L20.tsx",
+      "content_version": "6a2d416d205bb8e3740cb52943829331c591b6637906a6d60bb130ee37c21e0c",
+      "video": {
+        "path": "电商AI工作台学习计划/动画/assets/L20.mp4",
+        "bytes": 2968106,
+        "sha256": "4d91fc07045a4becb169b71c7227480ca7ef676881aeb6baf562678acebc8af9"
+      },
+      "poster": {
+        "path": "电商AI工作台学习计划/动画/assets/L20.webp",
+        "bytes": 56532,
+        "sha256": "1dfe71aca990ae1dd2d8a367e93b17ebb9dc0d850d21b5cbe3bae53da4070d93"
+      },
+      "metadata": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "duration": 96,
+        "frames": 2880,
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "color_space": "bt709",
+        "color_range": "tv",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "audio": false
+      },
+      "checks": {
+        "source_contract": true,
+        "export_decoded": true,
+        "visual_review": true,
+        "learner_understanding": false
+      }
+    }
+  ]
+}

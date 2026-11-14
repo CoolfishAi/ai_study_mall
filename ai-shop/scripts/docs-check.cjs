@@ -8,7 +8,7 @@ const {ROOT, DIR, OUTPUT, lessonFiles, build} = require('./docs-build.cjs');
 function excluded(root, p) {
   const relative = path.relative(root,p).split(path.sep).join('/');
   return ['.git','node_modules','.codegraph','.workbuddy','logs'].includes(path.basename(p)) ||
-    ['personal','ai-shop/runtime','ai-shop/dist','ai-shop/build','ai-shop/coverage'].includes(relative);
+    ['personal','ai-shop/runtime','ai-shop/dist','ai-shop/build','ai-shop/coverage','video/out','video/.cache'].includes(relative);
 }
 function walk(root, dir = root) {
   return fs.readdirSync(dir, {withFileTypes:true}).flatMap(e => {

@@ -1,0 +1,66 @@
+{
+  "id": "L01",
+  "caseFile": "ai-shop/learning/starters/L01/cases.json",
+  "selectedCaseHash": "e5897b06a124728a7b45a07956565a418c6949ca0b8bc2fcdc95d29bc26f8ed3",
+  "sourceHashes": {
+    "ai-shop/server/app.js": "bc41ccd29839122399267652361dc656d9ca0117cf424f5d7b92794e785e78be",
+    "ai-shop/server/routes/chat.js": "a72064383dcccf3564d3dc83e03f14e1384a7d8a4b7000eadfec97b3c3839757",
+    "ai-shop/server/services/ai.js": "998ef978852063e1870d7c4e854a0aea9e57f02ef7c2e3974bb220a63553b57d"
+  },
+  "cases": [
+    {
+      "name": "正常问题",
+      "input": {
+        "question": "什么是HTTP"
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "answer": "这是本地固定回答：HTTP让客户端与服务端按约定交换请求和响应。"
+          }
+        }
+      },
+      "calls": {
+        "model": 1
+      }
+    },
+    {
+      "name": "纯空白",
+      "input": {
+        "question": "  "
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "model": 0
+      }
+    },
+    {
+      "name": "上游失败",
+      "input": {
+        "question": "什么是HTTP"
+      },
+      "expected": {
+        "status": 502,
+        "body": {
+          "code": 1
+        }
+      },
+      "options": {
+        "failure": "upstream"
+      },
+      "calls": {
+        "model": 1
+      },
+      "forbidden_strings": [
+        "SIMULATED_UPSTREAM_FAILURE"
+      ]
+    }
+  ]
+}

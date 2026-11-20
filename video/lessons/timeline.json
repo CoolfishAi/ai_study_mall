@@ -1,0 +1,215 @@
+{
+  "L01": {
+    "duration": 90,
+    "title": "一句问题，怎样到模型再回来",
+    "thesis": "沿一次问答，看清两次HTTP与后端分工",
+    "sections": [
+      {
+        "key": "intro",
+        "start": 0,
+        "end": 7,
+        "title": "跟着一个问题，走完一次问答",
+        "explain": "先看去哪里，再看数据怎样变。",
+        "insight": "客户端、后端、模型各有职责。"
+      },
+      {
+        "key": "request",
+        "start": 7,
+        "end": 17,
+        "title": "第一次HTTP：客户端把question交给后端",
+        "explain": "app.js解析JSON，并找到POST /api/chat。",
+        "insight": "HTTP把请求送到后端入口。"
+      },
+      {
+        "key": "validate",
+        "start": 17,
+        "end": 27,
+        "title": "chat.js先检查问题，合法才继续",
+        "explain": "先查类型，再去空白，再查长度。",
+        "insight": "app.js → chat.js是函数调用。"
+      },
+      {
+        "key": "model",
+        "start": 27,
+        "end": 43,
+        "title": "第二次HTTP：ai.js把messages送给模型",
+        "explain": "system放规则，user放问题；SDK负责发请求。",
+        "insight": "await等待模型结果，模型负责生成回答。"
+      },
+      {
+        "key": "answer",
+        "start": 43,
+        "end": 56,
+        "title": "模型返回后，ai.js先取出有效文本",
+        "explain": "回答必须是有效、完整的字符串。",
+        "insight": "模型返回内容与客户端响应是两层数据。"
+      },
+      {
+        "key": "respond",
+        "start": 56,
+        "end": 65,
+        "title": "chat.js包装JSON，把回答交回客户端",
+        "explain": "HTTP 200与项目code: 0共同描述本次处理结果。",
+        "insight": "接口成功后，回答事实仍需要另行核对。"
+      },
+      {
+        "key": "empty",
+        "start": 65,
+        "end": 76,
+        "title": "空白问题在校验处停止",
+        "explain": "question只有两个空格，返回400；模型调用0次。",
+        "insight": "无效输入在模型调用前结束。"
+      },
+      {
+        "key": "failure",
+        "start": 76,
+        "end": 83,
+        "title": "上游失败，沿错误出口返回502",
+        "explain": "模型已尝试调用1次；后端给出统一错误。",
+        "insight": "上游异常与输入错误有不同出口。"
+      },
+      {
+        "key": "predict",
+        "start": 83,
+        "end": 90,
+        "title": "暂停：把问题改成两个空格",
+        "explain": "闭卷指出停止文件、HTTP状态与模型调用次数。",
+        "insight": "回到讲义，用自己的实现核对预测。"
+      }
+    ]
+  },
+  "L15": {
+    "duration": 84,
+    "title": "两个工作位，怎样处理三项任务",
+    "thesis": "控制同时处理数，每项独立结束并按输入位置归位",
+    "sections": [
+      {
+        "key": "intro",
+        "start": 0,
+        "end": 7,
+        "title": "三项任务，只开两个工作位",
+        "explain": "a、b、c依次进入；b会失败。",
+        "insight": "limit=2决定最多同时处理几项。"
+      },
+      {
+        "key": "queue",
+        "start": 7,
+        "end": 19,
+        "title": "先排队，空闲工作位才能取任务",
+        "explain": "a和b先开始，c留在等待区。",
+        "insight": "总任务数3，最大同时处理数2。"
+      },
+      {
+        "key": "running",
+        "start": 19,
+        "end": 31,
+        "title": "两个工作位各自推进",
+        "explain": "一项结束后，腾出的工作位才接下一项。",
+        "insight": "一次启动全部Promise并不能限制并发。"
+      },
+      {
+        "key": "failure",
+        "start": 31,
+        "end": 44,
+        "title": "b失败后，工作位继续接c",
+        "explain": "失败写入b的位置，c仍能开始。",
+        "insight": "逐项catch保留失败，也让后项继续。"
+      },
+      {
+        "key": "next",
+        "start": 44,
+        "end": 57,
+        "title": "任务陆续结束，各自回到原位置",
+        "explain": "完成先后可以不同，结果仍按a、b、c排列。",
+        "insight": "返回数组按输入索引归位。"
+      },
+      {
+        "key": "results",
+        "start": 57,
+        "end": 70,
+        "title": "已结束3项，其中成功2项、失败1项",
+        "explain": "进度到100%，仍保留rejected这一项。",
+        "insight": "进度表示处理结束数，成功率另算。"
+      },
+      {
+        "key": "predict",
+        "start": 70,
+        "end": 84,
+        "title": "暂停：b先失败，c何时可以开始？",
+        "explain": "重画两个工作位，再解释结果为什么按输入顺序。",
+        "insight": "用最大同时处理数（max_active）、逐项状态与结果顺序验证。"
+      }
+    ]
+  },
+  "L20": {
+    "duration": 96,
+    "title": "模型申请查库存，谁真正执行",
+    "thesis": "模型提出工具请求，代码校验执行并回传带编号结果",
+    "sections": [
+      {
+        "key": "intro",
+        "start": 0,
+        "end": 8,
+        "title": "查一件耳机的库存",
+        "explain": "让模型申请工具，事实从商品存储读取。",
+        "insight": "这是只读工具调用的教学示意。"
+      },
+      {
+        "key": "request",
+        "start": 8,
+        "end": 23,
+        "title": "模型第1次返回：请调用check_stock",
+        "explain": "assistant消息保留tool_calls与调用编号。",
+        "insight": "工具申请还没有执行查询。"
+      },
+      {
+        "key": "guard",
+        "start": 23,
+        "end": 36,
+        "title": "代码先核对工具名与JSON参数",
+        "explain": "只允许check_stock，检查product_id后才执行。",
+        "insight": "白名单和参数校验由代码执行。"
+      },
+      {
+        "key": "tool",
+        "start": 36,
+        "end": 49,
+        "title": "queryStock读取当前商品存储",
+        "explain": "工具读取product_id与stock；后端补充来源标记。",
+        "insight": "库存来自本次查询，不能从回答里猜。"
+      },
+      {
+        "key": "receipt",
+        "start": 49,
+        "end": 62,
+        "title": "把带同一编号的tool回执放回消息",
+        "explain": "tool_call_id与assistant申请的id配对。",
+        "insight": "保留申请与回执，才构成完整工具对话。"
+      },
+      {
+        "key": "final",
+        "start": 62,
+        "end": 73,
+        "title": "模型第2次根据工具结果组织回答",
+        "explain": "成功路径：model=2，tool=1。",
+        "insight": "最终返回真实stock与product-store来源。"
+      },
+      {
+        "key": "unknown",
+        "start": 73,
+        "end": 86,
+        "title": "未知工具在执行前被拒绝",
+        "explain": "返回422；本分支model=1、tool=0。",
+        "insight": "模型说出工具名，不会自动获得执行权限。"
+      },
+      {
+        "key": "predict",
+        "start": 86,
+        "end": 96,
+        "title": "暂停：库存从3改7，再问应读到什么？",
+        "explain": "指出谁查询、谁回传编号、谁组织回答。",
+        "insight": "闭卷画申请、校验、执行、回执的顺序。"
+      }
+    ]
+  }
+}

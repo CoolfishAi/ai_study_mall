@@ -10,8 +10,14 @@ const {ROOT, OUTPUT, build} = require('../scripts/docs-build.cjs');
 test('detects broken links, anchors, aggregate, and lesson cases in an isolated copy', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'course-docs-'));
   t.after(() => fs.rmSync(root,{recursive:true,force:true}));
-  fs.cpSync(ROOT, root, {recursive:true, filter: p => !excluded(ROOT,p) && (!/^\.env(?:\.|$)/i.test(path.basename(p)) || path.basename(p) === '.env.example')});
-  for (const dir of ['personal','ai-shop/runtime','ai-shop/dist','ai-shop/build','ai-shop/coverage','.workbuddy']) {
+  fs.cpSync(ROOT, root, {recursive:true, filter: p => !excluded(ROOT,p) && !/\.mp4$/i.test(p) && (!/^\.env(?:\.|$)/i.test(path.basename(p)) || path.basename(p) === '.env.example')});
+  // This test checks local link existence. Decoding and hashes belong to the separate video job.
+  const media = path.join(ROOT,'电商AI工作台学习计划/动画/assets');
+  if (fs.existsSync(media)) for (const name of fs.readdirSync(media).filter(n => /\.mp4$/i.test(n))) {
+    const target = path.join(root,'电商AI工作台学习计划/动画/assets',name);
+    fs.mkdirSync(path.dirname(target),{recursive:true}); fs.writeFileSync(target,'');
+  }
+  for (const dir of ['personal','ai-shop/runtime','ai-shop/dist','ai-shop/build','ai-shop/coverage','video/out','video/.cache','.workbuddy']) {
     fs.mkdirSync(path.join(root,dir), {recursive:true});
     fs.writeFileSync(path.join(root,dir,'ignored.md'), '[broken](ignored-proof-missing.md)\n');
   }

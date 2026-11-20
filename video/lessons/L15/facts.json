@@ -1,0 +1,74 @@
+{
+  "id": "L15",
+  "caseFile": "ai-shop/learning/starters/L15/cases.json",
+  "selectedCaseHash": "51b9655db96e6f38d20711421056208de3d11d4d6e7fd227a249d63a3e98aee8",
+  "sourceHashes": {
+    "ai-shop/learning/context.cjs": "7796c629f2c1679b3a5cc29db364d33c8bd8ca9428b5cf66d0287b9aad619798"
+  },
+  "cases": [
+    {
+      "name": "部分失败仍继续",
+      "input": {
+        "items": [
+          {
+            "id": "a"
+          },
+          {
+            "id": "b",
+            "fail": true
+          },
+          {
+            "id": "c"
+          }
+        ],
+        "limit": 2
+      },
+      "expected": {
+        "status": 200,
+        "body": {
+          "code": 0,
+          "data": {
+            "results": [
+              {
+                "id": "a",
+                "status": "fulfilled"
+              },
+              {
+                "id": "b",
+                "status": "rejected"
+              },
+              {
+                "id": "c",
+                "status": "fulfilled"
+              }
+            ]
+          }
+        }
+      },
+      "calls": {
+        "item": 3,
+        "max_active": 2
+      }
+    },
+    {
+      "name": "非法并发",
+      "input": {
+        "items": [
+          {
+            "id": "a"
+          }
+        ],
+        "limit": 0
+      },
+      "expected": {
+        "status": 400,
+        "body": {
+          "code": 1
+        }
+      },
+      "calls": {
+        "item": 0
+      }
+    }
+  ]
+}

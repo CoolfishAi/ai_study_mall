@@ -1,0 +1,384 @@
+{
+  "date": "2026-11-14",
+  "method": "Actual released MP4 decoded and scanned; IAB native video played at normal speed to ended=true.",
+  "motion_scan_parameters": {
+    "min_freeze_seconds": 100,
+    "intentional_cuts": "timeline section boundaries plus demonstrated task state changes",
+    "no_audio": "expected by silent teaching brief"
+  },
+  "lessons": [
+    {
+      "lesson_id": "L01",
+      "content_version": "3d0253bea2b4547a0834fc82df6bdca59347e959cf051c6a9f98efede8c5d620",
+      "video_sha256": "6ff978834ce31a5c632112d56faa34c364372ba064bb18100e3f7de14dc0facc",
+      "metadata": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "duration": 90,
+        "frames": 2700,
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "color_space": "bt709",
+        "color_range": "tv",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "audio": false
+      },
+      "scan": {
+        "video": "..\\电商AI工作台学习计划\\动画\\assets\\L01.mp4",
+        "passed": true,
+        "checks": [
+          {
+            "name": "video codec",
+            "level": "PASS",
+            "summary": "h264 (expected h264)",
+            "details": []
+          },
+          {
+            "name": "profile",
+            "level": "INFO",
+            "summary": "High level 40, 1920x1080",
+            "details": []
+          },
+          {
+            "name": "pixel format",
+            "level": "PASS",
+            "summary": "yuv420p (expected yuv420p)",
+            "details": []
+          },
+          {
+            "name": "colour tags",
+            "level": "PASS",
+            "summary": "color_space=bt709, color_primaries=bt709, color_transfer=bt709 (expected bt709)",
+            "details": []
+          },
+          {
+            "name": "colour range",
+            "level": "PASS",
+            "summary": "tv (expected tv)",
+            "details": []
+          },
+          {
+            "name": "fps",
+            "level": "PASS",
+            "summary": "30.000 (expected 30)",
+            "details": []
+          },
+          {
+            "name": "duration",
+            "level": "PASS",
+            "summary": "90.000 s (expected 90, off +0.000, tolerance 0.083)",
+            "details": []
+          },
+          {
+            "name": "audio",
+            "level": "WARN",
+            "summary": "no audio stream",
+            "details": []
+          },
+          {
+            "name": "faststart",
+            "level": "PASS",
+            "summary": "moov before mdat",
+            "details": []
+          },
+          {
+            "name": "pops",
+            "level": "PASS",
+            "summary": "8 found, 0 unexplained",
+            "details": [
+              "frame 210 t 7.000 diff 12.52 neighbours 0.69 [expected cut]",
+              "frame 510 t 17.000 diff 4.56 neighbours 0.53 [expected cut]",
+              "frame 810 t 27.000 diff 5.28 neighbours 0.65 [expected cut]",
+              "frame 1290 t 43.000 diff 3.61 neighbours 0.58 [expected cut]",
+              "frame 1680 t 56.000 diff 6.48 neighbours 0.64 [expected cut]",
+              "frame 1950 t 65.000 diff 3.88 neighbours 0.46 [expected cut]",
+              "frame 2280 t 76.000 diff 3.69 neighbours 0.52 [expected cut]",
+              "frame 2490 t 83.000 diff 10.48 neighbours 0.50 [expected cut]"
+            ]
+          },
+          {
+            "name": "one-frame flashes",
+            "level": "PASS",
+            "summary": "0 found, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "frozen spans",
+            "level": "PASS",
+            "summary": "0 spans >= 100 s, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "black frames",
+            "level": "PASS",
+            "summary": "0 spans, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "motion stats",
+            "level": "INFO",
+            "summary": "2700 frames, median step 0.000, max 12.52",
+            "details": []
+          }
+        ]
+      },
+      "browser_playback": {
+        "ended": true,
+        "error": null,
+        "ready_state": 4,
+        "duration": 90,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    {
+      "lesson_id": "L15",
+      "content_version": "476d008e817c46815efc54112f0f7761eb1975cb6dbee952790737e26b4dba9a",
+      "video_sha256": "afd8322b66d834bb5d6778c5b2ec79364a979cc2f601366815c7961868c6ca56",
+      "metadata": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "duration": 84,
+        "frames": 2520,
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "color_space": "bt709",
+        "color_range": "tv",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "audio": false
+      },
+      "scan": {
+        "video": "..\\电商AI工作台学习计划\\动画\\assets\\L15.mp4",
+        "passed": true,
+        "checks": [
+          {
+            "name": "video codec",
+            "level": "PASS",
+            "summary": "h264 (expected h264)",
+            "details": []
+          },
+          {
+            "name": "profile",
+            "level": "INFO",
+            "summary": "High level 40, 1920x1080",
+            "details": []
+          },
+          {
+            "name": "pixel format",
+            "level": "PASS",
+            "summary": "yuv420p (expected yuv420p)",
+            "details": []
+          },
+          {
+            "name": "colour tags",
+            "level": "PASS",
+            "summary": "color_space=bt709, color_primaries=bt709, color_transfer=bt709 (expected bt709)",
+            "details": []
+          },
+          {
+            "name": "colour range",
+            "level": "PASS",
+            "summary": "tv (expected tv)",
+            "details": []
+          },
+          {
+            "name": "fps",
+            "level": "PASS",
+            "summary": "30.000 (expected 30)",
+            "details": []
+          },
+          {
+            "name": "duration",
+            "level": "PASS",
+            "summary": "84.000 s (expected 84, off +0.000, tolerance 0.083)",
+            "details": []
+          },
+          {
+            "name": "audio",
+            "level": "WARN",
+            "summary": "no audio stream",
+            "details": []
+          },
+          {
+            "name": "faststart",
+            "level": "PASS",
+            "summary": "moov before mdat",
+            "details": []
+          },
+          {
+            "name": "pops",
+            "level": "PASS",
+            "summary": "4 found, 0 unexplained",
+            "details": [
+              "frame 210 t 7.000 diff 11.66 neighbours 0.51 [expected cut]",
+              "frame 570 t 19.000 diff 2.01 neighbours 0.38 [expected cut]",
+              "frame 1710 t 57.000 diff 2.08 neighbours 0.58 [expected cut]",
+              "frame 2100 t 70.000 diff 9.45 neighbours 0.54 [expected cut]"
+            ]
+          },
+          {
+            "name": "one-frame flashes",
+            "level": "PASS",
+            "summary": "0 found, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "frozen spans",
+            "level": "PASS",
+            "summary": "0 spans >= 100 s, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "black frames",
+            "level": "PASS",
+            "summary": "0 spans, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "motion stats",
+            "level": "INFO",
+            "summary": "2520 frames, median step 0.001, max 11.66",
+            "details": []
+          }
+        ]
+      },
+      "browser_playback": {
+        "ended": true,
+        "error": null,
+        "ready_state": 4,
+        "duration": 84,
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    {
+      "lesson_id": "L20",
+      "content_version": "6a2d416d205bb8e3740cb52943829331c591b6637906a6d60bb130ee37c21e0c",
+      "video_sha256": "4d91fc07045a4becb169b71c7227480ca7ef676881aeb6baf562678acebc8af9",
+      "metadata": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "duration": 96,
+        "frames": 2880,
+        "codec": "h264",
+        "pixel_format": "yuv420p",
+        "color_space": "bt709",
+        "color_range": "tv",
+        "color_transfer": "bt709",
+        "color_primaries": "bt709",
+        "audio": false
+      },
+      "scan": {
+        "video": "..\\电商AI工作台学习计划\\动画\\assets\\L20.mp4",
+        "passed": true,
+        "checks": [
+          {
+            "name": "video codec",
+            "level": "PASS",
+            "summary": "h264 (expected h264)",
+            "details": []
+          },
+          {
+            "name": "profile",
+            "level": "INFO",
+            "summary": "High level 40, 1920x1080",
+            "details": []
+          },
+          {
+            "name": "pixel format",
+            "level": "PASS",
+            "summary": "yuv420p (expected yuv420p)",
+            "details": []
+          },
+          {
+            "name": "colour tags",
+            "level": "PASS",
+            "summary": "color_space=bt709, color_primaries=bt709, color_transfer=bt709 (expected bt709)",
+            "details": []
+          },
+          {
+            "name": "colour range",
+            "level": "PASS",
+            "summary": "tv (expected tv)",
+            "details": []
+          },
+          {
+            "name": "fps",
+            "level": "PASS",
+            "summary": "30.000 (expected 30)",
+            "details": []
+          },
+          {
+            "name": "duration",
+            "level": "PASS",
+            "summary": "96.000 s (expected 96, off +0.000, tolerance 0.083)",
+            "details": []
+          },
+          {
+            "name": "audio",
+            "level": "WARN",
+            "summary": "no audio stream",
+            "details": []
+          },
+          {
+            "name": "faststart",
+            "level": "PASS",
+            "summary": "moov before mdat",
+            "details": []
+          },
+          {
+            "name": "pops",
+            "level": "PASS",
+            "summary": "7 found, 0 unexplained",
+            "details": [
+              "frame 240 t 8.000 diff 12.84 neighbours 0.59 [expected cut]",
+              "frame 690 t 23.000 diff 4.84 neighbours 0.58 [expected cut]",
+              "frame 1080 t 36.000 diff 5.47 neighbours 0.54 [expected cut]",
+              "frame 1470 t 49.000 diff 4.74 neighbours 0.56 [expected cut]",
+              "frame 1860 t 62.000 diff 3.72 neighbours 0.57 [expected cut]",
+              "frame 2190 t 73.000 diff 5.24 neighbours 0.44 [expected cut]",
+              "frame 2580 t 86.000 diff 9.19 neighbours 0.63 [expected cut]"
+            ]
+          },
+          {
+            "name": "one-frame flashes",
+            "level": "PASS",
+            "summary": "0 found, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "frozen spans",
+            "level": "PASS",
+            "summary": "0 spans >= 100 s, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "black frames",
+            "level": "PASS",
+            "summary": "0 spans, 0 unexplained",
+            "details": []
+          },
+          {
+            "name": "motion stats",
+            "level": "INFO",
+            "summary": "2880 frames, median step 0.000, max 12.84",
+            "details": []
+          }
+        ]
+      },
+      "browser_playback": {
+        "ended": true,
+        "error": null,
+        "ready_state": 4,
+        "duration": 96,
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  ]
+}

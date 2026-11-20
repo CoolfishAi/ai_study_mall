@@ -39,3 +39,36 @@ jobs:
         run: pnpm learn:verify
       - name: Check generated documentation
         run: pnpm docs:check
+
+  video:
+    name: Teaching video checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: video
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.2'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.33.0'
+          run_install: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: Prepare render browser
+        run: pnpm exec remotion browser ensure
+      - name: Render first, middle and final frames
+        run: pnpm render:smoke
+      - name: Decode published media
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+          pnpm check:media
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teaching-video-smoke
+          path: video/out/smoke

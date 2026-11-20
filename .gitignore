@@ -19,3 +19,6 @@ logs/
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 课程教学动画构建输出（成片交付到 电商AI工作台学习计划/动画/assets/）
+video/out/

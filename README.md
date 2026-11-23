@@ -4,12 +4,15 @@
 
 **当前进度：**仓库实际 HTTP 应用目前是 L01 单轮对话接口；后续业务是课程目标，需要按课实现。L01–L30 的核心练习各有待填写的 TODO，现有 L01 参考代码和测试并不代表你已经完成练习或掌握课程。资料校验通过也不等于学会，更不代表真实模型或线上服务已验证。
 
-## 从这里开始
+## 第一场学习
 
-1. 先读[课程总览](电商AI工作台学习计划/00-总览与学习指南.md)。对象、函数、JSON、Promise 或终端不熟悉时，先做[前端知识桥接](电商AI工作台学习计划/03-术语与前端知识桥接.md)中的小实验。
-2. 准备下面的环境，运行不需要密钥的本地演示，观察一条请求和回答。
-3. 打开 [L01 逐课讲义](电商AI工作台学习计划/逐课学习/L01-单文件AI对话接口.md)和 [L01 练习入口](ai-shop/learning/starters/L01/README.md)，按步骤完成自己的 TODO；用 [L01 桥接示例](ai-shop/learning/bridges/L01/README.md)理解练习与实际 HTTP 应用如何对应。
-4. 按[逐课学习目录](电商AI工作台学习计划/逐课学习/README-学习顺序.md)继续。推荐 L01–L22 → L24 → L25 → L23 → L26–L30：先学习配置与限流，再进行真实部署。
+1. 打开 [L01 逐课讲义](电商AI工作台学习计划/逐课学习/L01-单文件AI对话接口.md)，先读第一个目标和流程图。预测问题只有两个空格时，请求在哪一步停止、返回什么状态、模型被调用几次。遇到不熟悉的 JSON、Promise 或终端操作，再查[前端知识桥接](电商AI工作台学习计划/03-术语与前端知识桥接.md)。
+2. 按下方环境步骤启动本地演示，发出一次请求并看见固定回答。观察完用 `Ctrl+C` 停止，回到 `ai-shop/` 运行 `pnpm learn L01`，查看题目和预期。
+3. 按讲义完成 [exercise.cjs](ai-shop/learning/starters/L01/exercise.cjs) 的 TODO-1，再运行 `pnpm learn:step L01 2` 核对空白场景。场景 2 通过后即可暂停，记下预测、实际结果和下次从 TODO-2 继续。核心练习全部通过后，再用 [L01 HTTP 桥接](ai-shop/learning/bridges/L01/README.md)验证自己的实现。
+
+如果想用聊天逐步学习，可以复制[开课提示词](电商AI工作台学习计划/08-课程带学提示词与验收标准.md#聊天带学时如何执行)。每课的学习记录可以沿用[费曼学习档案模板](电商AI工作台学习计划/02-费曼复述与结课验收.md#每课学习档案模板)。
+
+完整路线见[课程总览](电商AI工作台学习计划/00-总览与学习指南.md)和[逐课学习目录](电商AI工作台学习计划/逐课学习/README-学习顺序.md)。推荐顺序为 L01–L22 → L24 → L25 → L23 → L26–L30，先学习配置与限流，再进行真实部署。
 
 ## 环境与运行
 
@@ -24,7 +27,7 @@ pnpm dev:demo
 演示同时启动本地固定响应模型替身和 L01 后端，默认分别使用 `127.0.0.1:3101` 和 `127.0.0.1:3000`，无需真实密钥。在另一个终端用 Postman 或以下 PowerShell 请求接口：
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:3000/api/chat -ContentType 'application/json' -Body '{"question":"什么是HTTP"}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:3000/api/chat -ContentType 'application/json; charset=utf-8' -Body '{"question":"什么是HTTP"}'
 ```
 
 使用 `Ctrl+C` 停止演示。固定响应便于理解请求链路及模拟失败，不会调用真实模型，也不能证明模型质量。端口被占用时先检查本机占用情况。端口设置和失败场景见[本地演示说明](ai-shop/learning/DEMO.md)，环境准备与个人文件存放见[环境约定](ai-shop/learning/ENVIRONMENT.md)。

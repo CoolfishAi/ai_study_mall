@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant A as 保存草稿 A
+    participant F as 同一份 JSON 文件
+    participant B as 保存草稿 B
+    Note over A,B: 文件起初没有草稿
+    A->>F: 读到空列表
+    B->>F: 也读到空列表
+    A->>F: 写回仅含 A 的列表
+    B->>F: 写回仅含 B 的列表
+    Note over A,B: 最后读回 B，草稿 A 已被覆盖

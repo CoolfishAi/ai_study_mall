@@ -22,6 +22,47 @@
 
 [单元练习](../../ai-shop/learning/starters/L21/README.md#practice-l21-1)
 
+**流程图 · 把 HTTP 与业务结果映射到页面**
+
+![L21.1 流程图：把 HTTP 与业务结果映射到页面](../图解/L21.1-流程图.svg)
+
+<details>
+<summary>查看流程图 Mermaid 源码</summary>
+
+```mermaid
+flowchart TD
+    A["读取 HTTP 状态和业务响应"] --> B{"HTTP 请求成功？"}
+    B -->|否，如 502| X["进入 error，允许重试"]
+    B -->|是| C{"业务码为 0？"}
+    C -->|否| X
+    C -->|是| D["取出 answer，进入 done"]
+```
+
+</details>
+
+**思维导图 · 请求结果适配**
+
+![L21.1 思维导图：请求结果适配](../图解/L21.1-思维导图.svg)
+
+<details>
+<summary>查看思维导图 Mermaid 源码</summary>
+
+```mermaid
+mindmap
+  root((请求结果适配))
+    两层结果
+      HTTP 状态
+      响应体中的业务码
+    成功页面
+      展示 answer
+      can_retry 为假
+    失败页面
+      502 或业务失败
+      can_retry 为真
+```
+
+</details>
+
 <a id="unit-l21-2"></a>
 ### L21.2 把聊天页迁入 Vue
 
@@ -31,6 +72,48 @@
 
 [单元练习](../../ai-shop/learning/starters/L21/README.md#practice-l21-2)
 
+**流程图 · 把原聊天行为迁移到 Vue**
+
+![L21.2 流程图：把原聊天行为迁移到 Vue](../图解/L21.2-流程图.svg)
+
+<details>
+<summary>查看流程图 Mermaid 源码</summary>
+
+```mermaid
+flowchart TD
+    A["记录旧页请求体及按钮状态"] --> B["迁入 Vue 组件和请求适配器"]
+    B --> C["用同一问题提交 POST /api/chat"]
+    C --> D["等待时禁用发送"]
+    D --> E{"收到可用回答？"}
+    E -->|是| F["显示回答并恢复发送"]
+    E -->|否| G["显示错误，恢复后重新发送"]
+```
+
+</details>
+
+**思维导图 · 聊天页迁移**
+
+![L21.2 思维导图：聊天页迁移](../图解/L21.2-思维导图.svg)
+
+<details>
+<summary>查看思维导图 Mermaid 源码</summary>
+
+```mermaid
+mindmap
+  root((聊天页迁移))
+    迁移基线
+      旧页面的 question 字段
+      相同接口和请求体
+    组件状态
+      输入与消息列表
+      等待与发送按钮
+    浏览器验证
+      限速观察等待
+      模拟错误再重发
+```
+
+</details>
+
 <a id="unit-l21-3"></a>
 ### L21.3 迁移商品页并验证路由刷新
 
@@ -39,6 +122,48 @@
 **完成标准** 保存后按同一商品 ID 读回新标题，价格和库存与编辑前一致。在浏览器验证商品路径直达与刷新，开发入口和生产构建分别记录实际结果。
 
 [单元练习](../../ai-shop/learning/starters/L21/README.md#practice-l21-3)
+
+**流程图 · 商品编辑如何经得起刷新**
+
+![L21.3 流程图：商品编辑如何经得起刷新](../图解/L21.3-流程图.svg)
+
+<details>
+<summary>查看流程图 Mermaid 源码</summary>
+
+```mermaid
+flowchart TD
+    A["记下商品 ID、原标题、价格和库存"] --> B["在 Vue 商品页只修改标题"]
+    B --> C["保存后按原 ID 读取"]
+    C --> D{"标题更新且价格库存保留？"}
+    D -->|否| X["比对保存请求和读回记录"]
+    D -->|是| E["直接打开商品路径并刷新"]
+    E --> F["核对页面、商品 ID 和新标题"]
+```
+
+</details>
+
+**思维导图 · 商品页与路由**
+
+![L21.3 思维导图：商品页与路由](../图解/L21.3-思维导图.svg)
+
+<details>
+<summary>查看思维导图 Mermaid 源码</summary>
+
+```mermaid
+mindmap
+  root((商品页与路由))
+    数据契约
+      商品 ID 贯穿编辑
+      只改标题
+    导航入口
+      页内跳转
+      深链接直达与刷新
+    两次验证
+      开发服务回归
+      构建产物和代理回归
+```
+
+</details>
 
 ## 上课前：先确认你能接上这一课
 

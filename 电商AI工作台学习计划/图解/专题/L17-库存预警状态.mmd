@@ -1,0 +1,9 @@
+stateDiagram-v2
+    direction LR
+    state "可触发预警" as Ready
+    state "本轮已预警" as Sent
+    [*] --> Ready
+    Ready --> Sent: 低库存／新增 1 条
+    Sent --> Sent: 持续低库存／新增 0 条
+    Sent --> Ready: 补足库存／重置标记
+    Ready --> Ready: 库存充足／新增 0 条

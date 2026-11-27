@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Q as 任务队列
+    participant W as 消费者
+    participant D as 业务结果库
+    Q->>W: 交付任务 J
+    W->>D: 以业务键 K 保存结果
+    D-->>W: 结果已提交
+    Note over Q,W: 此时消费者中断，队列尚未收到完成确认
+    Q->>W: 恢复后，若任务 J 再次交付
+    W->>D: 按同一业务键 K 核对结果
+    D-->>W: 返回原结果
+    W-->>Q: 报告任务完成

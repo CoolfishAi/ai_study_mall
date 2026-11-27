@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const {ROOT, DIR, OUTPUT, lessonFiles, build} = require('./docs-build.cjs');
+const {ROOT, DIR, OUTPUT, INDEX, lessonFiles, readUnits, unitIndex, build} = require('./docs-build.cjs');
 // Match the repository's local and generated directory rules in both Git and copied trees.
 function excluded(root, p) {
   const relative = path.relative(root,p).split(path.sep).join('/');
@@ -28,11 +28,46 @@ function anchors(s) {
   }
   return out;
 }
+function checkPracticeLinks(root, lesson, units) {
+  const readme = path.join(root, 'ai-shop/learning/starters', lesson.id, 'README.md');
+  const source = withoutFences(fs.readFileSync(readme, 'utf8').replace(/\r\n/g, '\n'));
+  const lessonPath = path.relative(path.dirname(readme), lesson.file).split(path.sep).join('/');
+  // Keep each return link scoped to its practice section. Another valid unit link on
+  // the same page must not mask a swapped or missing destination.
+  const sections = source.split(/^<a id="(practice-[^"\n]+)"><\/a>[ \t]*$/m);
+  const expectedSections = units.filter(unit => unit.practice.includes('#')).length;
+  assert.equal((sections.length - 1) / 2, expectedSections, `${lesson.id}: unexpected number of practice sections`);
+  for (const unit of units) {
+    let body = source;
+    let label = '本课学习单';
+    const practiceAnchor = unit.practice.split('#')[1];
+    if (practiceAnchor) {
+      const start = sections.indexOf(practiceAnchor);
+      assert.ok(start >= 0 && start === sections.lastIndexOf(practiceAnchor), `${unit.unit}: expected one #${practiceAnchor} section`);
+      const [heading, ...lines] = sections[start + 1].trimStart().split('\n');
+      assert.equal(heading.trimEnd(), `### ${unit.unit} ${unit.title}`, `${unit.unit}: practice title differs from lesson`);
+      body = lines.join('\n').split(/^#{1,3} /m)[0];
+      label = '返回本单元讲义';
+    }
+    const expected = `${lessonPath}#${unit.anchor}`;
+    const links = [...body.matchAll(/\[([^\]]+)\]\(([^)\n]+)\)/g)].filter(match => match[1] === label);
+    assert.ok(links.length === 1 && links[0][2] === expected, `${unit.unit}: expected practice return link to ${expected}`);
+  }
+}
+
 function check(root = ROOT) {
   const errors = []; const fail = msg => errors.push(msg);
   const rel = p => path.relative(root,p).split(path.sep).join('/');
   let lessons = [];
-  try { lessons = lessonFiles(root); if (fs.readFileSync(path.join(root,OUTPUT),'utf8').replace(/\r\n/g,'\n') !== build(root)) fail(`${OUTPUT}: aggregate is stale; run docs:build`); }
+  let units = [];
+  try {
+    lessons = lessonFiles(root);
+    units = readUnits(lessons);
+    const book = fs.readFileSync(path.join(root, OUTPUT), 'utf8').replace(/\r\n/g, '\n');
+    const index = fs.readFileSync(path.join(root, INDEX), 'utf8').replace(/\r\n/g, '\n');
+    if (book !== build(root, lessons, units)) fail(`${OUTPUT}: aggregate is stale; run docs:build`);
+    if (index !== unitIndex(units)) fail(`${INDEX}: unit index is stale; run docs:build`);
+  }
   catch(e) { fail(`build: ${e.message}`); }
   const files = walk(root); const markdown = files.filter(f => /\.md$/i.test(f));
   const anchorCache = new Map();
@@ -60,7 +95,13 @@ function check(root = ROOT) {
     }
   }
   let snippets = 0; let scenarios = 0; let diagrams = 0; let teachingLessons = 0;
-  for (const {id,file} of lessons) {
+  for (const lesson of lessons) {
+    const {id, file} = lesson;
+    const lessonUnits = units.filter(unit => unit.id === id);
+    if (lessonUnits.length) {
+      try { checkPracticeLinks(root, lesson, lessonUnits); }
+      catch (e) { fail(`ai-shop/learning/starters/${id}/README.md: ${e.message}`); }
+    }
     const s = fs.readFileSync(file,'utf8');
     try {
       const data = JSON.parse(fs.readFileSync(path.join(root,'ai-shop/learning/starters',id,'cases.json'),'utf8'));
@@ -131,7 +172,7 @@ function check(root = ROOT) {
     if (file.includes(`${path.sep}图解${path.sep}`) && !fs.existsSync(file.replace(/\.svg$/i,'.mmd'))) fail(`${rel(file)}: missing Mermaid source`);
   }
   for (const file of files.filter(f => /\.mmd$/i.test(f) && f.includes(`${path.sep}图解${path.sep}`))) if (!fs.existsSync(file.replace(/\.mmd$/i,'.svg'))) fail(`${rel(file)}: missing SVG`);
-  return {errors, markdown: markdown.length, lessons: lessons.length, snippets, scenarios, diagrams, teachingLessons};
+  return {errors, markdown: markdown.length, lessons: lessons.length, units: units.length, snippets, scenarios, diagrams, teachingLessons};
 }
-if (require.main === module) { const result = check(); for (const e of result.errors) console.error(e); console.log(`Checked ${result.markdown} Markdown files, ${result.lessons} lessons, ${result.snippets} JS snippets, ${result.scenarios} scenarios, ${result.diagrams} diagrams, ${result.teachingLessons} teaching contracts; ${result.errors.length} errors. Mermaid rendering and personal mastery are not validated.`); if (result.errors.length) process.exitCode=1; }
+if (require.main === module) { const result = check(); for (const e of result.errors) console.error(e); console.log(`Checked ${result.markdown} Markdown files, ${result.lessons} lessons, ${result.units} units, ${result.snippets} JS snippets, ${result.scenarios} scenarios, ${result.diagrams} diagrams, ${result.teachingLessons} teaching contracts; ${result.errors.length} errors. Mermaid rendering and personal mastery are not validated.`); if (result.errors.length) process.exitCode=1; }
 module.exports = {check, anchors, excluded};

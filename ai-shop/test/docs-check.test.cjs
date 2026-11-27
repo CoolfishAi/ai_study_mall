@@ -25,6 +25,7 @@ test('checks generated documents, practice navigation, lesson evidence and links
   assert.ok(!baseline.errors.some(e => e.includes('ignored-proof-missing')), 'ignored local files must not be scanned');
   assert.deepEqual(baseline.errors, [], 'isolated source copy starts valid');
   assert.equal(baseline.units, 42);
+  assert.equal(baseline.unitDiagrams, 84);
   const markdown = path.join(root,'README.md');
   const original = fs.readFileSync(markdown,'utf8');
   fs.appendFileSync(markdown, '\n[broken](missing-proof.md)\n[bad anchor](#missing-proof-anchor)\n');
@@ -84,8 +85,13 @@ test('checks generated documents, practice navigation, lesson evidence and links
   assert.ok(errors.some(e => e.includes('L03: case mismatch')), errors.join('\n'));
   const diagram = path.join(root,'电商AI工作台学习计划/图解/L03-商品主练习-流程图.mmd');
   fs.appendFileSync(diagram, '\n  BROKEN["changed source"]\n');
+  const splitLesson = path.join(root,'电商AI工作台学习计划/逐课学习/L19-电商类目知识库RAG.md');
+  fs.writeFileSync(splitLesson, fs.readFileSync(splitLesson,'utf8').replace('](../图解/L19.2-思维导图.svg)', '](../图解/L19.1-思维导图.svg)'));
+  fs.writeFileSync(lesson, source.replace('[流程图](#unit-l01-flow)', '[流程图](#unit-l01-mind)'));
   errors = check(root).errors;
   assert.ok(errors.some(e => e.includes('L03: Mermaid source mismatch L03-商品主练习-流程图')), errors.join('\n'));
+  assert.ok(errors.some(e => e.includes('L19.2: missing L19.2-思维导图')), errors.join('\n'));
+  assert.ok(errors.some(e => e.includes('L01: missing shortcut to 流程图')), errors.join('\n'));
   const stepLesson = path.join(root,'电商AI工作台学习计划/逐课学习/L02-前端对话页面实现.md');
   fs.writeFileSync(stepLesson,fs.readFileSync(stepLesson,'utf8').replace('**本步操作与观察**','删除了一步的具体观察'));
   errors = check(root).errors;

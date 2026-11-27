@@ -55,6 +55,18 @@ function checkPracticeLinks(root, lesson, units) {
   }
 }
 
+function checkDiagram(root, section, name) {
+  const target = `../图解/${name}.svg`;
+  const escapedTarget = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = '!\\[[^\\]]*\\]\\(' + escapedTarget + '\\)\\s*<details>\\s*<summary>[^<]*</summary>\\s*`{3}mermaid\\s*\\n([\\s\\S]*?)\\n`{3}\\s*</details>';
+  const match = new RegExp(pattern).exec(section);
+  if (!match) throw Error(`missing ${name} image or embedded Mermaid`);
+  const base = path.join(root, DIR, '图解', name);
+  if (!fs.existsSync(base + '.svg')) throw Error(`missing ${name}.svg`);
+  const stored = fs.readFileSync(base + '.mmd', 'utf8').replace(/\r\n/g, '\n').trim();
+  if (stored !== match[1].replace(/\r\n/g, '\n').trim()) throw Error(`Mermaid source mismatch ${name}`);
+}
+
 function check(root = ROOT) {
   const errors = []; const fail = msg => errors.push(msg);
   const rel = p => path.relative(root,p).split(path.sep).join('/');
@@ -95,6 +107,7 @@ function check(root = ROOT) {
     }
   }
   let snippets = 0; let scenarios = 0; let diagrams = 0; let teachingLessons = 0;
+  let unitDiagrams = 0;
   for (const lesson of lessons) {
     const {id, file} = lesson;
     const lessonUnits = units.filter(unit => unit.id === id);
@@ -147,16 +160,27 @@ function check(root = ROOT) {
       assert.ok(!s.includes('先预测相关用例会发生什么，再执行'), 'old generic step check remains');
       teachingLessons++;
     } catch(e) { fail(`${id}: teaching contract: ${e.message}`); }
+    const chapterPrefix = id === 'L03' ? 'L03-商品主练习' : id;
     for (const kind of ['流程图','模块职责图','思维导图']) {
-      const pattern = '!\\[[^\\]]*\\]\\(\\.\\./图解/(' + id + '-(?:商品主练习-)?' + kind + ')\\.svg\\)\\s*<details>[\\s\\S]*?```mermaid\\s*\\n([\\s\\S]*?)\\n```[\\s\\S]*?</details>';
-      const image = new RegExp(pattern).exec(s);
-      if (!image) { fail(`${id}: missing ${kind} reference or embedded Mermaid`); continue; }
-      const base = path.join(root, DIR, '图解', image[1]);
-      for (const ext of ['mmd','svg']) if (!fs.existsSync(`${base}.${ext}`)) fail(`${id}: missing ${image[1]}.${ext}`);
-      if (fs.existsSync(`${base}.mmd`)) {
-        const source = fs.readFileSync(`${base}.mmd`,'utf8').replace(/\r\n/g,'\n').trim();
-        if (source !== image[2].replace(/\r\n/g,'\n').trim()) fail(`${id}: Mermaid source mismatch ${image[1]}`);
-        diagrams++;
+      try { checkDiagram(root, s, `${chapterPrefix}-${kind}`); diagrams++; }
+      catch (e) { fail(`${id}: ${e.message}`); }
+    }
+    for (const unit of lessonUnits) {
+      const exercise = `[单元练习](${unit.practice})`;
+      const section = s.slice(s.indexOf(exercise)).split(/\n(?:#{1,3} |<a id="unit-)/)[0];
+      for (const [kind, suffix] of [['流程图','flow'], ['思维导图','mind']]) {
+        try {
+          if (unit.unit === id) {
+            const anchor = `${unit.anchor}-${suffix}`;
+            const afterAnchor = s.split(`<a id="${anchor}"></a>`)[1]?.trimStart().split(/\r?\n/)[0];
+            if (!section.includes(`[${kind}](#${anchor})`) || !afterAnchor?.endsWith(`(../图解/${chapterPrefix}-${kind}.svg)`)) {
+              throw Error(`missing shortcut to ${kind}`);
+            }
+          } else {
+            checkDiagram(root, section, `${unit.unit}-${kind}`);
+          }
+          unitDiagrams++;
+        } catch (e) { fail(`${unit.unit}: ${e.message}`); }
       }
     }
   }
@@ -172,7 +196,7 @@ function check(root = ROOT) {
     if (file.includes(`${path.sep}图解${path.sep}`) && !fs.existsSync(file.replace(/\.svg$/i,'.mmd'))) fail(`${rel(file)}: missing Mermaid source`);
   }
   for (const file of files.filter(f => /\.mmd$/i.test(f) && f.includes(`${path.sep}图解${path.sep}`))) if (!fs.existsSync(file.replace(/\.mmd$/i,'.svg'))) fail(`${rel(file)}: missing SVG`);
-  return {errors, markdown: markdown.length, lessons: lessons.length, units: units.length, snippets, scenarios, diagrams, teachingLessons};
+  return {errors, markdown: markdown.length, lessons: lessons.length, units: units.length, snippets, scenarios, diagrams, unitDiagrams, teachingLessons};
 }
-if (require.main === module) { const result = check(); for (const e of result.errors) console.error(e); console.log(`Checked ${result.markdown} Markdown files, ${result.lessons} lessons, ${result.units} units, ${result.snippets} JS snippets, ${result.scenarios} scenarios, ${result.diagrams} diagrams, ${result.teachingLessons} teaching contracts; ${result.errors.length} errors. Mermaid rendering and personal mastery are not validated.`); if (result.errors.length) process.exitCode=1; }
+if (require.main === module) { const result = check(); for (const e of result.errors) console.error(e); console.log(`Checked ${result.markdown} Markdown files, ${result.lessons} lessons, ${result.units} units, ${result.snippets} JS snippets, ${result.scenarios} scenarios, ${result.diagrams} chapter diagrams, ${result.unitDiagrams} unit diagram references, ${result.teachingLessons} teaching contracts; ${result.errors.length} errors. Mermaid rendering and personal mastery are not validated.`); if (result.errors.length) process.exitCode=1; }
 module.exports = {check, anchors, excluded};

@@ -10,6 +10,7 @@
     "start": "node server/app.js",
     "test": "node --test",
     "learn": "node learning/run.cjs",
+    "learn:play": "node learning/game/server.cjs",
     "learn:step": "node learning/step.cjs",
     "learn:mock": "node learning/mock-server.cjs",
     "learn:verify": "node learning/verify-materials.cjs",
@@ -24,5 +25,8 @@
   },
   "volta": {
     "node": "24.22.2"
+  },
+  "devDependencies": {
+    "markdown-it": "^14.3.3"
   }
 }

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#103e35" />
+    <title>工作台闯关 · 电商 AI 学习地图</title>
+    <link rel="stylesheet" href="/game.css" />
+    <script defer src="/game.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <span class="brand"><b aria-hidden="true">★</b> 工作台闯关</span>
+        <div class="stats">
+          <span>连续学习 <strong id="streak">0</strong> 天</span
+          ><span>XP <strong id="xp">0</strong></span>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section class="banner">
+        <div>
+          <h1>每日学习挑战</h1>
+          <p id="today">练习一步，就算今天打卡。</p>
+        </div>
+        <div class="trail-art" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i></div>
+      </section>
+      <p class="notice" id="notice" role="status"></p>
+      <div class="board">
+        <section class="panel map" aria-labelledby="map-title">
+          <div class="panel-title">
+            <h2 id="map-title">关卡地图</h2>
+            <span id="count"></span>
+          </div>
+          <nav class="segments" id="stages" aria-label="学习阶段"></nav>
+          <ol id="route" aria-label="阶段内的关卡"></ol>
+        </section>
+        <section
+          class="panel mission"
+          id="mission"
+          aria-labelledby="unit-title"
+          tabindex="-1"
+        >
+          <small id="unit-id">今日任务</small>
+          <h2 id="unit-title">正在读取课程…</h2>
+          <nav class="segments" id="steps" aria-label="本关步骤"></nav>
+          <p id="prompt"></p>
+          <p class="resources">
+            <a id="lecture" target="_blank" rel="noopener">打开讲义 ↗</a
+            ><a id="practice" target="_blank" rel="noopener">打开练习 ↗</a>
+          </p>
+          <form id="entry">
+            <fieldset id="choices" hidden aria-labelledby="prompt"></fieldset>
+            <p id="feedback" role="status"></p>
+            <label for="answer" id="label">学习记录</label>
+            <textarea id="answer" rows="3" maxlength="4000" required></textarea>
+            <button class="primary" id="save" type="submit" disabled>
+              保存并打卡
+            </button>
+          </form>
+          <button class="primary" type="button" id="next" hidden></button>
+          <p class="meta" id="budget"></p>
+        </section>
+      </div>
+      <footer>学习记录保存在当前浏览器。每日打卡按本地日期计算。</footer>
+    </main>
+  </body>
+</html>

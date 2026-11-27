@@ -37,7 +37,7 @@ function readUnits(lessons) {
       if (anchor !== `unit-${key}` || !task || !criterion || !block.includes(`[单元练习](${practice})`)) {
         throw Error(`${unit}: check the unit anchor, task, completion criterion and practice link`);
       }
-      return {id, unit, title: title.trim(), file, anchor, practice, summary: criterion[1].split('。')[0].trim()};
+      return {id, unit, title: title.trim(), file, anchor, practice, task: task[1], criterion: criterion[1], summary: criterion[1].split('。')[0].trim()};
     });
   });
 }

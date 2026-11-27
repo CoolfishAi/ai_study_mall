@@ -4,15 +4,15 @@
 
 ## 维护者运行
 
-工作目录为仓库的video/。Node 24.22.2、pnpm 10.33.0；Remotion系列包4.0.534、React 19.2.0，精确版本以本包及独立锁文件为准。
+在仓库根目录打开终端。制作环境使用 Node 24.22.2、pnpm 10.33.0、Remotion 4.0.534 和 React 19.2.0，依赖由 [video/package.json](./package.json) 和本目录的锁文件固定。
 
 ```powershell
-cd E:\project\ai_project\video
+cd video
 pnpm install --frozen-lockfile
 pnpm studio
 ```
 
-预览入口 http://localhost:3300 ，按终端实际输出确认。3300已避开本仓库3000/3101及本机另一个项目使用的3200。端口冲突时指定可用端口，保留其他项目进程。
+预览入口默认为 `http://localhost:3300`，可在启动终端确认实际地址。
 
 Studio的Lessons可选L01、L15、L20；Scenes可单独检查职责图；Posters可导出封面。每片1920×1080、30fps，依次90、84、96秒。静音版用文字分步讲解，适合主动暂停和重画。
 
